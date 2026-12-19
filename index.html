@@ -83,7 +83,35 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;max-width:min(92vw,520px)}
 dialog::backdrop{background:#000a}
 dialog img{max-width:100%;display:block;margin:10px auto;border:1px solid var(--line)}
-@media(min-width:820px){.ed{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.side{display:grid;gap:12px}.hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
+
+/* iPhone fit */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button,label.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+header{padding-top:calc(14px + env(safe-area-inset-top));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.exp{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#edit.on{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bar);height:100vh;height:100dvh;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#edit .ed{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#edit .stage{flex:1;min-height:0;height:auto;border-radius:14px}
+#edit .side{display:flex;flex-direction:column;gap:8px;flex:none}
+#edit .lbl{color:#b8bec8;text-align:center;font-size:14px}
+#edit .bar button{background:#262a32;color:#fff;border-color:#363b45;min-height:48px}
+#edit .bar button.pri{background:var(--acc);border-color:var(--acc)}
+#edit .chips{justify-content:safe center}
+#edit .chips button{background:#262a32;color:#fff;border-color:#363b45}
+#edit .chips button[aria-pressed=true]{background:#fff;color:#14171c;border-color:#fff}
+.nav{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.nav .ib{width:48px;padding:0}
+.nav .ib[hidden]+.ib[hidden]+button{grid-column:1/4}
+@media (orientation:landscape) and (max-height:560px){
+  #edit .ed{flex-direction:row}
+  #edit .side{width:min(300px,42vw);justify-content:flex-end;overflow-y:auto}
+  #edit .chips{flex-wrap:wrap;overflow:visible}
+  header{padding-top:8px;padding-bottom:8px}
+}
+@media(min-width:820px){#edit .ed{flex-direction:row}#edit .side{width:320px;justify-content:flex-end}#edit .chips{flex-wrap:wrap}.hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
 </style>
 </head>
 <body>
@@ -135,15 +163,12 @@ dialog img{max-width:100%;display:block;margin:10px auto;border:1px solid var(--
         <button id="full" type="button">ทั้งภาพ</button>
       </div>
       <div id="filt" hidden>
-        <p class="lbl">โหมดภาพ</p>
         <div class="chips" id="chips"></div>
       </div>
-      <div class="bar">
-        <button id="rotL" type="button" aria-label="หมุนซ้าย"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 8"/></svg></button>
-        <button id="rotR" type="button" aria-label="หมุนขวา"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 8"/></svg></button>
+      <div class="bar nav">
+        <button id="rotL" class="ib" type="button" aria-label="หมุนซ้าย"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 8"/></svg></button>
+        <button id="rotR" class="ib" type="button" aria-label="หมุนขวา"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 8"/></svg></button>
         <button id="back" type="button">ยกเลิก</button>
-      </div>
-      <div class="bar">
         <button id="next" class="pri" type="button">ถัดไป</button>
       </div>
     </div>
@@ -456,9 +481,9 @@ function setStep(s){
   cur.step=s;
   $('cropbar').hidden=s!=='crop';$('filt').hidden=s==='crop';
   $('rotL').hidden=$('rotR').hidden=s==='crop';
-  $('hint').textContent=s==='crop'?(cur.found?'เจอขอบกระดาษแล้ว ปรับมุมได้ถ้ายังไม่ตรง':'หาขอบไม่เจอ ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ'):'เลือกโหมดภาพ แล้วกดบันทึกหน้านี้';
-  $('next').textContent=s==='crop'?'ถัดไป':'บันทึกหน้านี้';
-  $('back').textContent=s==='crop'?'ยกเลิก':'กลับไปครอป';
+  $('hint').textContent=s==='crop'?(cur.found?'เจอขอบกระดาษแล้ว ปรับมุมได้ถ้ายังไม่ตรง':'หาขอบไม่เจอ ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ'):'เลือกโหมดภาพ แล้วกดบันทึก';
+  $('next').textContent=s==='crop'?'ถัดไป':'บันทึก';
+  $('back').textContent=s==='crop'?'ยกเลิก':'แก้มุม';
   for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.m===cur.mode);
   draw();
 }
