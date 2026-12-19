@@ -353,14 +353,20 @@ $('mOne').addEventListener('click',()=>setBatch(false));$('mMany').addEventListe
 $('shut').addEventListener('click',()=>{if(camOK)openCam();else $('cam').click()});
 async function openCam(){
   const me={n:0,lq:null,miss:0,t:0};cam=me;$('camv').hidden=false;$('cmsg').hidden=true;$('cTh').hidden=true;$('cpoly').setAttribute('points','');$('cT').hidden=true;
-  try{me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
-  catch(e){if(cam===me)$('cmsg').hidden=false;return}
-  if(cam!==me){me.stream.getTracks().forEach(t=>t.stop());return}
-  const v=$('vid');v.srcObject=me.stream;try{await v.play()}catch(e){}
+  clearTimeout(keep.t);
+  if(keep.s&&keep.s.getVideoTracks().some(t=>t.readyState==='live'))me.stream=keep.s;// reuse: no new permission prompt
+  else{keep.s=null;try{me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+    catch(e){if(cam===me)$('cmsg').hidden=false;return}
+    keep.s=me.stream;if(cam!==me){parkCam();return}}
+  const v=$('vid');if(v.srcObject!==me.stream)v.srcObject=me.stream;try{await v.play()}catch(e){}
   me.track=me.stream.getVideoTracks()[0];let caps={};try{caps=me.track.getCapabilities?.()||{}}catch(e){}
   $('cT').hidden=!caps.torch;me.torch=false;$('cT').classList.remove('go');
   me.small=mkC(8,8);loop()}
-function closeCam(){if(!cam)return;clearTimeout(cam.t);cam.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;cam=null;$('camv').hidden=true;render();
+// Keep the camera open for a while after closing, so the next scan starts at once without asking for permission again.
+const keep={s:null,t:0};
+function stopKeep(){clearTimeout(keep.t);keep.s?.getTracks().forEach(t=>t.stop());keep.s=null;$('vid').srcObject=null}
+function parkCam(){clearTimeout(keep.t);keep.t=setTimeout(stopKeep,5*60*1000)}
+function closeCam(){if(!cam)return;clearTimeout(cam.t);if(cam.torch)cam.track?.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});cam=null;$('camv').hidden=true;$('vid').pause();parkCam();render();
   const g=$('grid');setTimeout(()=>g.scrollTo({top:g.scrollHeight,behavior:'smooth'}),50)}
 function loop(){if(!cam)return;const v=$('vid');
   if(v.readyState>=2&&v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=240/Math.max(vw,vh),c=cam.small;
@@ -381,7 +387,7 @@ $('cShut').addEventListener('click',()=>{if(!cam?.track)return;const v=$('vid');
 function camAdded(){if(!cam)return;cam.n++;$('cN').textContent=cam.n;const p=pages[pages.length-1];$('cTh').style.backgroundImage=`url("${p.th}")`;$('cTh').hidden=false}
 $('cDone').addEventListener('click',closeCam);$('cTh').addEventListener('click',closeCam);$('cX').addEventListener('click',closeCam);
 $('cT').addEventListener('click',async()=>{if(!cam?.track)return;cam.torch=!cam.torch;try{await cam.track.applyConstraints({advanced:[{torch:cam.torch}]})}catch(e){cam.torch=false}$('cT').classList.toggle('go',cam.torch)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam)closeCam()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cam)closeCam();stopKeep()}});
 
 /* ---------- auto edge detection ---------- */
 // Tries several ways to separate the page from the background, turns each
