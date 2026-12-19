@@ -210,7 +210,7 @@ async function nextQ(){
   try{
     const img=await loadImg(f);
     cur={img,rot:0,mode:'bw',step:'crop'};
-    cur.q=detect(img)||inset(img);
+    const dq=detect(img);cur.q=dq||inset(img);cur.found=!!dq;
     show('edit');setStep('crop');
   }catch(err){toast('เปิดรูปนี้ไม่ได้');busy(false);nextQ();return}
   busy(false);
@@ -221,35 +221,139 @@ function fullQ(c){const w=c.width,h=c.height;return[[0,0],[w,0],[w,h],[0,h]]}
 
 function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);scrollTo(0,0);if(v==='edit')requestAnimationFrame(draw)}
 
-/* ---------- auto edge detection (bright paper on darker background) ---------- */
+/* ---------- auto edge detection ---------- */
+// Tries several ways to separate the page from the background, turns each
+// result into a 4-corner shape, and keeps the one that looks most like a page.
 function detect(c){
-  const S=320,s=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*s)),h=Math.max(8,Math.round(c.height*s));
-  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(c,0,0,w,h);
-  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),hist=new Array(256).fill(0);
-  for(let i=0;i<w*h;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);const v=(r*.3+gg*.59+b*.11)-(mx-mn)*.5;g[i]=v;hist[Math.max(0,Math.min(255,v|0))]++}
-  // otsu
-  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;const N=w*h;
-  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=i}}
-  const m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=g[i]>th?1:0;
-  // largest component
-  const lab=new Int32Array(N),st=new Int32Array(N);let bestL=0,bestN=0,L=0;
-  for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;L++;let sp=0,n=0;st[sp++]=i;lab[i]=L;
-    while(sp){const p=st[--sp];n++;const px=p%w,py=(p/w)|0;
-      if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=L;st[sp++]=p-1}
-      if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=L;st[sp++]=p+1}
-      if(py>0&&m[p-w]&&!lab[p-w]){lab[p-w]=L;st[sp++]=p-w}
-      if(py<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=L;st[sp++]=p+w}}
-    if(n>bestN){bestN=n;bestL=L}}
-  if(bestN<N*.12||bestN>N*.97)return null;
-  let a=[1e9,0,0],b=[-1e9,0,0],cc=[-1e9,0,0],e=[1e9,0,0];
-  for(let i=0;i<N;i++){if(lab[i]!==bestL)continue;const px=i%w,py=(i/w)|0,s1=px+py,s2=px-py;
-    if(s1<a[0])a=[s1,px,py];if(s1>b[0])b=[s1,px,py];if(s2>cc[0])cc=[s2,px,py];if(s2<e[0])e=[s2,px,py]}
-  const k=1/s,q=[[a[1],a[2]],[cc[1],cc[2]],[b[1],b[2]],[e[1],e[2]]].map(([u,v])=>[Math.min(c.width,u*k),Math.min(c.height,v*k)]);
-  // sanity: quad area
-  let ar=0;for(let i=0;i<4;i++){const[p1,p2]=[q[i],q[(i+1)%4]];ar+=p1[0]*p2[1]-p2[0]*p1[1]}
-  if(Math.abs(ar)/2<c.width*c.height*.1)return null;
-  return q;
+  const S=420,s=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(16,Math.round(c.width*s)),h=Math.max(16,Math.round(c.height*s)),N=w*h;
+  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;
+  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),Y=new Float32Array(N);
+  for(let i=0;i<N;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2];Y[i]=R[i]*.299+G[i]*.587+B[i]*.114}
+  const Yb=blur(blur(Y,w,h),w,h);
+  const masks=[];
+  // 1) bright, low-colour pixels (white paper on darker or coloured surface)
+  {const v=new Float32Array(N);for(let i=0;i<N;i++){const mx=Math.max(R[i],G[i],B[i]),mn=Math.min(R[i],G[i],B[i]);v[i]=Yb[i]-(mx-mn)*.6}
+   const th=otsu(v);masks.push(v.map(a=>a>th?1:0))}
+  // 2) far from the background colour seen along the photo's border
+  {const bg=borderMedian(R,G,B,w,h),v=new Float32Array(N);
+   const Rb=blur(R,w,h),Gb=blur(G,w,h),Bb=blur(B,w,h);
+   for(let i=0;i<N;i++)v[i]=Math.hypot(Rb[i]-bg[0],Gb[i]-bg[1],Bb[i]-bg[2]);
+   const th=Math.max(18,otsu(v));masks.push(v.map(a=>a>th?1:0))}
+  // 3) closed outline from edges (paper on a similar-coloured table)
+  {const g=sobel(Yb,w,h),srt=Float32Array.from(g).sort(),th=Math.max(14,srt[(N*.88)|0]);
+   let e=new Uint8Array(N);for(let i=0;i<N;i++)e[i]=g[i]>th?1:0;e=dilate(e,w,h,2);
+   const out=floodFromBorder(e,w,h);let m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=out[i]?0:1;masks.push(erode(m,w,h,2))}
+  let best=null;
+  for(const m0 of masks){
+    let m=erode(dilate(m0,w,h,2),w,h,2);m=dilate(erode(m,w,h,2),w,h,2);
+    const comp=largest(m,w,h);if(!comp)continue;
+    const area=comp.n;if(area<N*.08||area>N*.985)continue;
+    const filled=fillHoles(comp.m,w,h);
+    const bd=boundary(filled,w,h);if(bd.length<20)continue;
+    const hull=convexHull(bd);if(hull.length<4)continue;
+    let q=hullToQuad(hull);if(!q)continue;
+    q=refine(q,bd,w,h)||q;
+    const qa=polyArea(q);if(!(qa>0))continue;
+    let fa=0;for(let i=0;i<N;i++)fa+=filled[i];
+    const fit=Math.min(fa/qa,qa/fa);                 // how well the 4 corners hug the shape
+    const ang=quadAngles(q);if(ang<45)continue;      // reject very skewed shapes
+    const border=q.filter(([a,b])=>a<2||b<2||a>w-3||b>h-3).length;
+    const score=fit*(1-border*.12)*(0.6+0.4*Math.min(1,fa/(N*.3)))*(ang>70?1:.85);
+    if(!best||score>best.score)best={score,q};
+  }
+  if(!best||best.score<.72)return null;
+  const k=1/s;let q=order(best.q.map(([a,b])=>[(a+.5)*k,(b+.5)*k]));
+  try{q=snap(c,q)||q}catch(e){}
+  return q.map(([a,b])=>[Math.max(0,Math.min(c.width,a)),Math.max(0,Math.min(c.height,b))]);
 }
+// Full-resolution pass: along each side, find the strongest light/dark step across the edge and refit the line.
+function snap(c,q){
+  const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+  const at=(x,y)=>{x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*W+x0;
+    return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy};
+  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,r=Math.max(6,Math.hypot(W,H)*.018),L=[];
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;
+    let nx=-uy,ny=ux;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if((cx-mx)*nx+(cy-my)*ny<0){nx=-nx;ny=-ny}// normal points inward
+    const pts=[];
+    for(let k=1;k<40;k++){const t=.08+.84*k/40,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;let bo=0,bv=-1;
+      for(let o=-r;o<=r;o+=.5){const v=at(px+nx*(o+1.5),py+ny*(o+1.5))-at(px+nx*(o-1.5),py+ny*(o-1.5));// inside brighter than outside
+        const sc=Math.abs(v)*(1-.35*Math.abs(o)/r);if(sc>bv){bv=sc;bo=o}}
+      if(bv>6)pts.push([px+nx*bo,py+ny*bo])}
+    if(pts.length<10){L.push([a,b]);continue}
+    let use=pts;for(let it=0;it<2;it++){const ln=fitLine(use),res=pts.map(p=>Math.abs((p[0]-ln[0][0])*ln[2][1]-(p[1]-ln[0][1])*ln[2][0]));
+      const md=res.slice().sort((x,y)=>x-y)[res.length>>1];use=pts.filter((p,j)=>res[j]<=Math.max(1.5,md*2.5));if(use.length<8){use=pts;break}}
+    const ln=fitLine(use);L.push([ln[0],[ln[0][0]+ln[2][0],ln[0][1]+ln[2][1]]])}
+  const o=[];for(let i=0;i<4;i++){const X=lineX(L[(i+3)%4][0],L[(i+3)%4][1],L[i][0],L[i][1]);if(!X||Math.hypot(X[0]-q[i][0],X[1]-q[i][1])>r*3)return null;o.push(X)}
+  return o}
+function fitLine(P){let sx=0,sy=0;for(const p of P){sx+=p[0];sy+=p[1]}const mx=sx/P.length,my=sy/P.length;let a=0,b=0,c=0;
+  for(const p of P){const dx=p[0]-mx,dy=p[1]-my;a+=dx*dx;b+=dy*dy;c+=dx*dy}const th=.5*Math.atan2(2*c,a-b);return[[mx,my],null,[Math.cos(th),Math.sin(th)]]}
+function blur(a,w,h){const o=new Float32Array(a.length),t=new Float32Array(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=x?a[i-1]:a[i],r=x<w-1?a[i+1]:a[i];t[i]=(l+2*a[i]+r)/4}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,u=y?t[i-w]:t[i],dn=y<h-1?t[i+w]:t[i];o[i]=(u+2*t[i]+dn)/4}return o}
+function otsu(v){let mn=Infinity,mx=-Infinity;for(const a of v){if(a<mn)mn=a;if(a>mx)mx=a}const H=new Float64Array(256),sc=255/(mx-mn||1);
+  for(const a of v)H[((a-mn)*sc)|0]++;let sum=0;for(let i=0;i<256;i++)sum+=i*H[i];let sB=0,wB=0,bv=0,th=128;const n=v.length;
+  for(let i=0;i<256;i++){wB+=H[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*H[i];const q=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(q>bv){bv=q;th=i}}return mn+th/sc}
+function borderMedian(R,G,B,w,h){const r=[],g=[],b=[];const add=i=>{r.push(R[i]);g.push(G[i]);b.push(B[i])};
+  for(let x=0;x<w;x++){add(x);add(w+x);add((h-1)*w+x);add((h-2)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+1);add(y*w+w-1);add(y*w+w-2)}
+  const md=a=>a.sort((p,q)=>p-q)[a.length>>1];return[md(r),md(g),md(b)]}
+function sobel(a,w,h){const o=new Float32Array(a.length);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;
+  const gx=a[i-w+1]+2*a[i+1]+a[i+w+1]-a[i-w-1]-2*a[i-1]-a[i+w-1],gy=a[i+w-1]+2*a[i+w]+a[i+w+1]-a[i-w-1]-2*a[i-w]-a[i-w+1];o[i]=Math.hypot(gx,gy)/4}return o}
+function morph(m,w,h,r,val){// val=1 dilate, 0 erode (square, separable)
+  const t=new Uint8Array(m.length),o=new Uint8Array(m.length);
+  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){let v=1-val;for(let k=-r;k<=r;k++){const xx=x+k;if(xx<0||xx>=w)continue;if(m[row+xx]===val){v=val;break}}t[row+x]=v}}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=1-val;for(let k=-r;k<=r;k++){const yy=y+k;if(yy<0||yy>=h)continue;if(t[yy*w+x]===val){v=val;break}}o[y*w+x]=v}return o}
+const dilate=(m,w,h,r)=>morph(m,w,h,r,1),erode=(m,w,h,r)=>morph(m,w,h,r,0);
+function floodFromBorder(wall,w,h){const seen=new Uint8Array(w*h),st=[];const push=i=>{if(!wall[i]&&!seen[i]){seen[i]=1;st.push(i)}};
+  for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+  while(st.length){const p=st.pop(),px=p%w;if(px>0)push(p-1);if(px<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}return seen}
+function largest(m,w,h){const N=w*h,lab=new Int32Array(N),st=new Int32Array(N);let L=0,bl=0,bn=0;
+  for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;L++;let sp=0,n=0;st[sp++]=i;lab[i]=L;
+    while(sp){const p=st[--sp];n++;const px=p%w;
+      if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=L;st[sp++]=p-1}if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=L;st[sp++]=p+1}
+      if(p>=w&&m[p-w]&&!lab[p-w]){lab[p-w]=L;st[sp++]=p-w}if(p<N-w&&m[p+w]&&!lab[p+w]){lab[p+w]=L;st[sp++]=p+w}}
+    if(n>bn){bn=n;bl=L}}
+  if(!bl)return null;const o=new Uint8Array(N);for(let i=0;i<N;i++)o[i]=lab[i]===bl?1:0;return{m:o,n:bn}}
+function fillHoles(m,w,h){const out=floodFromBorder(m,w,h),o=new Uint8Array(m.length);for(let i=0;i<m.length;i++)o[i]=out[i]?0:1;return o}
+function boundary(m,w,h){const p=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!m[i])continue;
+  if(x===0||y===0||x===w-1||y===h-1||!m[i-1]||!m[i+1]||!m[i-w]||!m[i+w])p.push([x,y])}return p}
+const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+function convexHull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cross(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cross(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  up.pop();lo.pop();return lo.concat(up)}
+function lineX(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;
+  const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den;return[a[0]+t*r[0],a[1]+t*r[1]]}
+function polyArea(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return Math.abs(a)/2}
+// Shrink the convex hull to 4 corners by repeatedly merging the edge that adds the least area.
+function hullToQuad(H){let p=H.slice();
+  while(p.length>4){const n=p.length;let bi=-1,ba=Infinity,bp=null;
+    for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],d=p[(i+2)%n],X=lineX(a,b,d,c);
+      if(!X)continue;// X must lie beyond b and c (outward)
+      if((X[0]-a[0])*(b[0]-a[0])+(X[1]-a[1])*(b[1]-a[1])<0)continue;
+      const ar=Math.abs(cross(b,X,c))/2;if(ar<ba){ba=ar;bi=i;bp=X}}
+    if(bi<0){// fall back: drop the vertex with the smallest triangle
+      let mi=0,ma=Infinity;for(let i=0;i<n;i++){const ar=Math.abs(cross(p[(i-1+n)%n],p[i],p[(i+1)%n]));if(ar<ma){ma=ar;mi=i}}p.splice(mi,1);continue}
+    const n2=(bi+1)%n;p[bi]=bp;p.splice(n2,1)}
+  return p.length===4?p:null}
+// Fit a straight line to the outline points along each side and intersect neighbours: sharper corners.
+function refine(q,bd,w,h){const tol=Math.max(3,Math.hypot(w,h)*.02),L=[];
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<5)return null;
+    const ux=dx/len,uy=dy/len;let sx=0,sy=0,sxx=0,syy=0,sxy=0,n=0;
+    for(const p of bd){const px=p[0]-a[0],py=p[1]-a[1],along=px*ux+py*uy,off=Math.abs(-px*uy+py*ux);
+      if(off>tol||along<len*.12||along>len*.88)continue;sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];syy+=p[1]*p[1];sxy+=p[0]*p[1];n++}
+    if(n<8){L.push([a,b]);continue}
+    const mx=sx/n,my=sy/n,cxx=sxx/n-mx*mx,cyy=syy/n-my*my,cxy=sxy/n-mx*my,th=.5*Math.atan2(2*cxy,cxx-cyy);
+    L.push([[mx,my],[mx+Math.cos(th),my+Math.sin(th)]])}
+  const o=[];for(let i=0;i<4;i++){const X=lineX(L[(i+3)%4][0],L[(i+3)%4][1],L[i][0],L[i][1]);if(!X)return null;
+    if(Math.hypot(X[0]-q[i][0],X[1]-q[i][1])>tol*4)return null;o.push(X)}return o}
+function quadAngles(q){let mn=180;for(let i=0;i<4;i++){const a=q[(i+3)%4],b=q[i],c=q[(i+1)%4],v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];
+  const an=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1))))*180/Math.PI;mn=Math.min(mn,an)}return mn}
+// Order corners: top-left, top-right, bottom-right, bottom-left.
+function order(q){const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4;
+  const p=q.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));// clockwise from left
+  let k=0,bs=Infinity;p.forEach((v,i)=>{if(v[0]+v[1]<bs){bs=v[0]+v[1];k=i}});return[0,1,2,3].map(i=>p[(k+i)%4])}
 
 /* ---------- editor drawing ---------- */
 let view={s:1,ox:0,oy:0};
@@ -351,8 +455,8 @@ $('chips').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" ari
 function setStep(s){
   cur.step=s;
   $('cropbar').hidden=s!=='crop';$('filt').hidden=s==='crop';
-  $('rotL').parentElement.style.display=s==='crop'?'none':'';
-  $('hint').textContent=s==='crop'?'ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ':'เลือกโหมดภาพ แล้วกดบันทึกหน้านี้';
+  $('rotL').hidden=$('rotR').hidden=s==='crop';
+  $('hint').textContent=s==='crop'?(cur.found?'เจอขอบกระดาษแล้ว ปรับมุมได้ถ้ายังไม่ตรง':'หาขอบไม่เจอ ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ'):'เลือกโหมดภาพ แล้วกดบันทึกหน้านี้';
   $('next').textContent=s==='crop'?'ถัดไป':'บันทึกหน้านี้';
   $('back').textContent=s==='crop'?'ยกเลิก':'กลับไปครอป';
   for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.m===cur.mode);
@@ -367,7 +471,7 @@ $('next').addEventListener('click',async()=>{
   toast(`เพิ่มหน้า ${pages.length} แล้ว`);cur=null;nextQ();
 });
 $('back').addEventListener('click',()=>{if(!cur)return;if(cur.step==='crop'){cur=null;queue=[];show('home')}else setStep('crop')});
-$('auto').addEventListener('click',()=>{const q=detect(cur.img);if(q){cur.q=q;drawOv()}else toast('หาขอบไม่เจอ ลองลากมุมเอง หรือวางกระดาษบนพื้นสีเข้ม')});
+$('auto').addEventListener('click',()=>{const q=detect(cur.img);if(q){cur.q=q;cur.found=true;drawOv();toast('ปรับมุมตามขอบกระดาษแล้ว')}else toast('หาขอบไม่เจอ ลองลากมุมเอง หรือวางกระดาษบนพื้นสีเข้ม')});
 $('full').addEventListener('click',()=>{cur.q=fullQ(cur.img);drawOv()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;cur.mode=b.dataset.m;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);render2()});
 $('rotL').addEventListener('click',()=>{cur.rot=(cur.rot+3)%4;render2()});
