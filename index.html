@@ -369,13 +369,18 @@ function parkCam(){clearTimeout(keep.t);keep.t=setTimeout(stopKeep,5*60*1000)}
 function closeCam(){if(!cam)return;clearTimeout(cam.t);if(cam.torch)cam.track?.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});cam=null;$('camv').hidden=true;$('vid').pause();parkCam();render();
   const g=$('grid');setTimeout(()=>g.scrollTo({top:g.scrollHeight,behavior:'smooth'}),50)}
 function loop(){if(!cam)return;const v=$('vid');
-  if(v.readyState>=2&&v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=240/Math.max(vw,vh),c=cam.small;
-    if(c.width!==Math.round(vw*s)){c.width=Math.round(vw*s);c.height=Math.round(vh*s)}
-    c.getContext('2d').drawImage(v,0,0,c.width,c.height);let q=null;try{q=detect(c,true)}catch(e){}
-    if(q){q=q.map(([x,y])=>[x/s,y/s]);cam.lq=cam.lq?cam.lq.map((p,i)=>[p[0]*.45+q[i][0]*.55,p[1]*.45+q[i][1]*.55]):q;cam.miss=0}
+  if(v.readyState>=2&&v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=240/Math.max(vw,vh),m=640/Math.max(vw,vh),c=cam.small,md=cam.mid||(cam.mid=mkC(8,8));
+    if(c.width!==Math.round(vw*s)){c.width=Math.round(vw*s);c.height=Math.round(vh*s);md.width=Math.round(vw*m);md.height=Math.round(vh*m)}
+    md.getContext('2d').drawImage(v,0,0,md.width,md.height);c.getContext('2d').drawImage(md,0,0,c.width,c.height);
+    let q=null;try{q=detect(c,true)}catch(e){}
+    // tighten the rough outline against a sharper frame so the blue frame sits on the paper's edge
+    if(q){try{const r=snap(md,q.map(([x,y])=>[x/s*m,y/s*m]),640/240*2);if(r)q=r.map(([x,y])=>[x*s/m,y*s/m])}catch(e){}}
+    if(q){q=q.map(([x,y])=>[x/s,y/s]);
+      const jump=cam.lq&&Math.max(...q.map((p,i)=>Math.hypot(p[0]-cam.lq[i][0],p[1]-cam.lq[i][1])))>Math.max(vw,vh)*.04;
+      cam.lq=cam.lq&&!jump?cam.lq.map((p,i)=>[p[0]*.3+q[i][0]*.7,p[1]*.3+q[i][1]*.7]):q;cam.miss=0}
     else if(++cam.miss>4)cam.lq=null;
     drawCamQ(vw,vh)}
-  cam.t=setTimeout(loop,90)}
+  cam.t=setTimeout(loop,70)}
 function drawCamQ(vw,vh){const W=$('cvw').clientWidth,H=$('cvw').clientHeight,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2;
   $('cpoly').setAttribute('points',cam.lq?cam.lq.map(([x,y])=>`${ox+x*s},${oy+y*s}`).join(' '):'');$('cShut').classList.toggle('ok',!!cam.lq);
   const g=$('cguide'),gw=Math.min(W*.8,(H-140)*.72),gh=gw/.72;g.setAttribute('x',(W-gw)/2);g.setAttribute('y',(H-gh)/2-20);g.setAttribute('width',gw);g.setAttribute('height',gh);g.style.display=cam.lq?'none':''}
@@ -385,7 +390,7 @@ $('cShut').addEventListener('click',()=>{if(!cam?.track)return;const v=$('vid');
   // use the outline the person saw, sharpened against the full photo; only search afresh when none was shown
   let q=null;
   if(cam.lq){q=order(cam.lq.map(([x,y])=>[Math.max(0,Math.min(c.width,x)),Math.max(0,Math.min(c.height,y))]));
-    try{q=snap(c,q,Math.max(c.width,c.height)/240*4)||q}catch(e){}}
+    try{q=snap(c,q,Math.max(c.width,c.height)/640*5)||q}catch(e){}}
   else{try{q=detect(c)}catch(e){}}
   addPage(c,q);camAdded();if(!batch)closeCam()});
 function camAdded(){if(!cam)return;cam.n++;$('cN').textContent=cam.n;const p=pages[pages.length-1];$('cTh').style.backgroundImage=`url("${p.th}")`;$('cTh').hidden=false}
