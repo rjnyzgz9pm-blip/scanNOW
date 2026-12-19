@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สแกนเอกสาร</title>
+<meta name="claude:search" content="A free, ad-free document scanner that runs in the phone browser. Take a photo of a page or pick one from the gallery, drag the four corners to straighten it, choose a clean black-and-white or colour filter, add more pages and save them all as one PDF. Works like a pocket scanner app such as a mobile scan-to-PDF tool, with a dark camera-style screen and orange buttons.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="สแกนเอกสาร">
+<meta name="theme-color" content="#14171c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f0ec,#111317);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5d626b,#9aa1ab);--line:light-dark(#dedad3,#2b2f37);--acc:#ff5a1f;--acc2:light-dark(#d9440e,#ff7a45);--bar:#14171c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,label.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.pri:hover:not(:disabled){background:var(--acc2)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:var(--bar);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;flex:1}
+header small{color:#b8bec8;font-size:13px;font-weight:400;display:block;margin-top:2px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--acc);display:grid;place-items:center}
+main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.view{display:none}.view.on{display:block}
+/* home */
+.hero{background:var(--bar);color:#fff;border-radius:22px;padding:22px 18px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.hero p{margin:0;color:#c9ced6;max-width:60ch}
+.hero h2{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.08}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts label.btn{min-height:64px;font-size:17px}
+.acts .sec{background:#262a32;color:#fff;border-color:#363b45}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.head2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.head2 h3{margin:0;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pg .th{aspect-ratio:3/4;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;border:0;border-radius:0;padding:0;min-height:0}
+.pg img{max-width:100%;max-height:100%;display:block;box-shadow:0 1px 4px #0003}
+.pg .ctl{display:flex;align-items:center;justify-content:space-between;padding:4px}
+.pg .ctl b{font-size:14px;padding-inline:6px}
+.pg .ctl button{min-height:40px;min-width:40px;padding:6px;border:0;background:none;border-radius:10px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px 16px;text-align:center;color:var(--mute)}
+.exp{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 0 14px;display:flex;gap:10px;flex-wrap:wrap}
+.exp input{font:inherit;font-size:16px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;flex:1 1 180px}
+.exp .pri,#jpg{flex:1 1 200px;min-height:52px;font-size:17px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+/* editor */
+.ed{display:grid;gap:12px}
+.stage{position:relative;background:#0b0c0f;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;min-height:300px;height:min(68vh,720px)}
+.stage canvas{display:block;max-width:100%;max-height:100%}
+.stage svg.ov{position:absolute;inset:0;width:100%;height:100%}
+.ov polygon{fill:rgba(255,90,31,.14);stroke:var(--acc);stroke-width:2.5}
+.ov circle.h{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:3;cursor:grab}
+.ov circle.d{fill:var(--acc)}
+.lens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none;display:none;overflow:hidden;background:#000}
+.lens canvas{width:100%;height:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar button{flex:1 1 auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{font-size:14px;color:var(--mute);margin:0}
+/* busy */
+.busy{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;color:#fff}
+.busy.on{display:grid}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #fff4;border-top-color:var(--acc);animation:r 0.8s linear infinite;margin:0 auto 12px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:14px;z-index:10;display:none;max-width:90vw;box-shadow:0 6px 24px #0006}
+.toast.on{display:block}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;max-width:min(92vw,520px)}
+dialog::backdrop{background:#000a}
+dialog img{max-width:100%;display:block;margin:10px auto;border:1px solid var(--line)}
+@media(min-width:820px){.ed{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.side{display:grid;gap:12px}.hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
+  <h1>สแกนเอกสาร<small>ฟรี ไม่มีโฆษณา ไฟล์อยู่ในเครื่องคุณเท่านั้น</small></h1>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="view on">
+  <div class="hero">
+    <div>
+      <h2>ถ่ายเอกสาร แล้วได้ PDF คมชัดในไม่กี่วินาที</h2>
+      <p>ถ่ายรูปหรือเลือกจากอัลบั้ม แอปจะหาขอบกระดาษให้ ปรับมุมได้เอง เลือกโหมดขาวดำให้ตัวหนังสือชัด แล้วรวมหลายหน้าเป็นไฟล์ PDF เดียว</p>
+    </div>
+    <div class="acts">
+      <label class="btn pri" for="cam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>ถ่ายรูป</label>
+      <label class="btn sec" for="gal"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>เลือกรูป</label>
+    </div>
+  </div>
+  <input id="cam" type="file" accept="image/*" capture="environment">
+  <input id="gal" type="file" accept="image/*" multiple>
+
+  <div class="head2"><h3 id="cnt">หน้าที่สแกนแล้ว</h3><button id="clr" type="button">ล้างทั้งหมด</button></div>
+  <div id="pages" class="grid"></div>
+  <div id="empty" class="empty">ยังไม่มีหน้าเอกสาร กด “ถ่ายรูป” เพื่อเริ่มสแกนหน้าแรก</div>
+
+  <div class="exp">
+    <input id="fname" type="text" value="เอกสารสแกน" aria-label="ชื่อไฟล์">
+    <button id="pdf" class="pri" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>บันทึกเป็น PDF</button>
+    <button id="jpg" type="button" disabled><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>บันทึกเป็น JPG</button>
+  </div>
+  <p class="note" id="dlnote">ทุกอย่างประมวลผลบนเครื่องของคุณ ไม่มีการอัปโหลดรูปไปที่ไหน</p>
+</section>
+
+<!-- EDITOR -->
+<section id="edit" class="view">
+  <div class="ed">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <svg class="ov" id="ov"></svg>
+      <div class="lens" id="lens"><canvas id="lcv" width="110" height="110"></canvas></div>
+    </div>
+    <div class="side">
+      <p class="lbl" id="hint">ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ</p>
+      <div class="bar" id="cropbar">
+        <button id="auto" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>หาขอบอัตโนมัติ</button>
+        <button id="full" type="button">ทั้งภาพ</button>
+      </div>
+      <div id="filt" hidden>
+        <p class="lbl">โหมดภาพ</p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="bar">
+        <button id="rotL" type="button" aria-label="หมุนซ้าย"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 8"/></svg></button>
+        <button id="rotR" type="button" aria-label="หมุนขวา"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 8"/></svg></button>
+        <button id="back" type="button">ยกเลิก</button>
+      </div>
+      <div class="bar">
+        <button id="next" class="pri" type="button">ถัดไป</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><b>บันทึกไม่ได้ในหน้านี้</b><p class="lbl">กดค้างที่รูปด้านล่างแล้วเลือก “บันทึกรูปภาพ” ได้ หรือเปิดลิงก์นี้ในแอป Claude / เบราว์เซอร์ที่ล็อกอินแล้ว เพื่อดาวน์โหลด PDF</p><div id="dimg"></div><button id="dclose" type="button">ปิด</button></dialog>
+<div class="busy" id="busy"><div><div class="spin"></div><div id="btxt">กำลังประมวลผล…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAXSRC=2400, MAXOUT=2000;
+let pages=[];           // {id, src(dataURL of processed), w,h, raw(dataURL), q, mode, rot}
+let cur=null;           // editing state {img(canvas), q:[[x,y]x4], mode, rot, step, idx}
+let queue=[];
+let dl=null;
+
+const ic={up:'<path d="m15 18-6-6 6-6"/>',dn:'<path d="m9 18 6-6-6-6"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const svg=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const MODES=[['bw','ขาวดำ ชัด'],['enh','สีสด'],['gray','เทา'],['orig','ต้นฉบับ']];
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('btxt').textContent=t}
+const tick=()=>new Promise(r=>setTimeout(r,30));
+
+/* ---------- storage (IndexedDB, best effort) ---------- */
+let dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('scan-doc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
+async function save(){try{const d=await db();if(!d)return;const tx=d.transaction('p','readwrite');tx.objectStore('p').put(pages.map(p=>({id:p.id,src:p.src,w:p.w,h:p.h})),'pages')}catch(e){}}
+async function load(){try{const d=await db();if(!d)return;const r=d.transaction('p').objectStore('p').get('pages');r.onsuccess=()=>{if(Array.isArray(r.result)){pages=r.result;render()}}}catch(e){}}
+
+/* ---------- home render ---------- */
+function render(){
+  $('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><button class="th" data-a="view" data-i="${i}" aria-label="ดูหน้า ${i+1}"><img src="${p.src}" alt=""></button><div class="ctl"><button data-a="up" data-i="${i}" aria-label="เลื่อนขึ้น" ${i?'':'disabled'}>${svg(ic.up)}</button><b>${i+1}</b><button data-a="dn" data-i="${i}" aria-label="เลื่อนลง" ${i<pages.length-1?'':'disabled'}>${svg(ic.dn)}</button><button data-a="del" data-i="${i}" aria-label="ลบหน้า">${svg(ic.del)}</button></div></div>`).join('');
+  $('empty').style.display=pages.length?'none':'';
+  $('clr').style.display=pages.length?'':'none';
+  $('cnt').textContent=pages.length?`หน้าที่สแกนแล้ว (${pages.length})`:'หน้าที่สแกนแล้ว';
+  $('pdf').disabled=$('jpg').disabled=!pages.length;
+}
+$('pages').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='up'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
+  else if(a==='dn'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
+  else if(a==='del'){if(b.dataset.c!=='1'){b.dataset.c='1';b.style.color='var(--acc)';toast('กดถังขยะอีกครั้งเพื่อลบ');setTimeout(()=>{b.dataset.c='';b.style.color=''},3000);return}pages.splice(i,1)}
+  else if(a==='view'){showImg(pages[i].src,'หน้า '+(i+1));return}
+  render();save();
+});
+let clrArm=0;
+$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=1;$('clr').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{clrArm=0;$('clr').textContent='ล้างทั้งหมด'},3000);return}clrArm=0;$('clr').textContent='ล้างทั้งหมด';pages=[];render();save()});
+function showImg(src,t){const d=$('dlg');d.querySelector('b').textContent=t;d.querySelector('p').style.display=t.startsWith('หน้า')?'none':'';$('dimg').innerHTML=`<img src="${src}" alt="">`;d.showModal()}
+$('dclose').addEventListener('click',()=>$('dlg').close());
+
+/* ---------- input ---------- */
+function onFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;queue.push(...fs);if(!cur)nextQ()}
+$('cam').addEventListener('change',onFiles);$('gal').addEventListener('change',onFiles);
+
+async function nextQ(){
+  const f=queue.shift();if(!f){cur=null;show('home');return}
+  busy(true,'กำลังเปิดรูป…');await tick();
+  try{
+    const img=await loadImg(f);
+    cur={img,rot:0,mode:'bw',step:'crop'};
+    cur.q=detect(img)||inset(img);
+    show('edit');setStep('crop');
+  }catch(err){toast('เปิดรูปนี้ไม่ได้');busy(false);nextQ();return}
+  busy(false);
+}
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,MAXSRC/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function inset(c){const w=c.width,h=c.height,m=.06;return[[w*m,h*m],[w*(1-m),h*m],[w*(1-m),h*(1-m)],[w*m,h*(1-m)]]}
+function fullQ(c){const w=c.width,h=c.height;return[[0,0],[w,0],[w,h],[0,h]]}
+
+function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);scrollTo(0,0);if(v==='edit')requestAnimationFrame(draw)}
+
+/* ---------- auto edge detection (bright paper on darker background) ---------- */
+function detect(c){
+  const S=320,s=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*s)),h=Math.max(8,Math.round(c.height*s));
+  const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(c,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),hist=new Array(256).fill(0);
+  for(let i=0;i<w*h;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);const v=(r*.3+gg*.59+b*.11)-(mx-mn)*.5;g[i]=v;hist[Math.max(0,Math.min(255,v|0))]++}
+  // otsu
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;const N=w*h;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=i}}
+  const m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=g[i]>th?1:0;
+  // largest component
+  const lab=new Int32Array(N),st=new Int32Array(N);let bestL=0,bestN=0,L=0;
+  for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;L++;let sp=0,n=0;st[sp++]=i;lab[i]=L;
+    while(sp){const p=st[--sp];n++;const px=p%w,py=(p/w)|0;
+      if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=L;st[sp++]=p-1}
+      if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=L;st[sp++]=p+1}
+      if(py>0&&m[p-w]&&!lab[p-w]){lab[p-w]=L;st[sp++]=p-w}
+      if(py<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=L;st[sp++]=p+w}}
+    if(n>bestN){bestN=n;bestL=L}}
+  if(bestN<N*.12||bestN>N*.97)return null;
+  let a=[1e9,0,0],b=[-1e9,0,0],cc=[-1e9,0,0],e=[1e9,0,0];
+  for(let i=0;i<N;i++){if(lab[i]!==bestL)continue;const px=i%w,py=(i/w)|0,s1=px+py,s2=px-py;
+    if(s1<a[0])a=[s1,px,py];if(s1>b[0])b=[s1,px,py];if(s2>cc[0])cc=[s2,px,py];if(s2<e[0])e=[s2,px,py]}
+  const k=1/s,q=[[a[1],a[2]],[cc[1],cc[2]],[b[1],b[2]],[e[1],e[2]]].map(([u,v])=>[Math.min(c.width,u*k),Math.min(c.height,v*k)]);
+  // sanity: quad area
+  let ar=0;for(let i=0;i<4;i++){const[p1,p2]=[q[i],q[(i+1)%4]];ar+=p1[0]*p2[1]-p2[0]*p1[1]}
+  if(Math.abs(ar)/2<c.width*c.height*.1)return null;
+  return q;
+}
+
+/* ---------- editor drawing ---------- */
+let view={s:1,ox:0,oy:0};
+function draw(){
+  if(!cur)return;
+  const cv=$('cv'),st=$('stage');
+  const src=cur.step==='crop'?cur.img:cur.out;
+  const W=st.clientWidth,H=st.clientHeight,s=Math.min(W/src.width,H/src.height,1)*1;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(src.width*s*dpr);cv.height=Math.round(src.height*s*dpr);
+  cv.style.width=src.width*s+'px';cv.style.height=src.height*s+'px';
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+  view={s,ox:(W-src.width*s)/2,oy:(H-src.height*s)/2};
+  drawOv();
+}
+function drawOv(){
+  const ov=$('ov');
+  if(cur.step!=='crop'){ov.innerHTML='';return}
+  const P=cur.q.map(([x,y])=>[view.ox+x*view.s,view.oy+y*view.s]);
+  ov.innerHTML=`<polygon points="${P.map(p=>p.join(',')).join(' ')}"/>`+P.map((p,i)=>`<circle class="h" data-k="${i}" cx="${p[0]}" cy="${p[1]}" r="22"/><circle class="d" cx="${p[0]}" cy="${p[1]}" r="5" pointer-events="none"/>`).join('');
+}
+const ro=new ResizeObserver(()=>{if($('edit').classList.contains('on'))draw()});ro.observe($('stage'));
+
+let drag=null;
+$('ov').addEventListener('pointerdown',e=>{
+  if(!cur||cur.step!=='crop')return;
+  const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  // nearest handle within 60px
+  let k=-1,bd=3600;cur.q.forEach(([qx,qy],i)=>{const dx=view.ox+qx*view.s-x,dy=view.oy+qy*view.s-y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;k=i}});
+  if(k<0)return;e.preventDefault();drag={k,id:e.pointerId,dx:view.ox+cur.q[k][0]*view.s-x,dy:view.oy+cur.q[k][1]*view.s-y};$('ov').setPointerCapture(e.pointerId);lens(e);
+});
+$('ov').addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left+drag.dx,y=e.clientY-r.top+drag.dy;
+  const c=cur.img;cur.q[drag.k]=[Math.max(0,Math.min(c.width,(x-view.ox)/view.s)),Math.max(0,Math.min(c.height,(y-view.oy)/view.s))];
+  drawOv();lens(e);
+});
+const end=e=>{if(drag&&e.pointerId===drag.id){drag=null;$('lens').style.display='none'}};
+$('ov').addEventListener('pointerup',end);$('ov').addEventListener('pointercancel',end);
+function lens(e){
+  const L=$('lens'),r=$('stage').getBoundingClientRect(),[qx,qy]=cur.q[drag.k];
+  const sx=view.ox+qx*view.s,sy=view.oy+qy*view.s;
+  L.style.display='block';L.style.left=Math.max(0,Math.min(r.width-110,sx-55))+'px';L.style.top=(sy>140?sy-150:sy+40)+'px';
+  const c=$('lcv').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,110,110);
+  const rs=55/(2.2*Math.max(view.s,.15));
+  c.drawImage(cur.img,qx-rs,qy-rs,rs*2,rs*2,0,0,110,110);
+  c.strokeStyle='#ff5a1f';c.lineWidth=2;c.beginPath();c.moveTo(55,40);c.lineTo(55,70);c.moveTo(40,55);c.lineTo(70,55);c.stroke();
+}
+
+/* ---------- perspective warp ---------- */
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=new Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function homog(from,to){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=from[i],[u,v]=to[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}return solve(A,b)}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function warp(c,q){
+  let W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
+  const s=Math.min(1,MAXOUT/Math.max(W,H));W=Math.max(10,Math.round(W*s));H=Math.max(10,Math.round(H*s));
+  const h=homog([[0,0],[W,0],[W,H],[0,H]],q);
+  const sw=c.width,sh=c.height,sd=c.getContext('2d').getImageData(0,0,sw,sh).data;
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H),D=od.data;
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    const z=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/z,v=(h[3]*x+h[4]*y+h[5])/z;
+    const x0=Math.max(0,Math.min(sw-2,u|0)),y0=Math.max(0,Math.min(sh-2,v|0)),fx=Math.max(0,Math.min(1,u-x0)),fy=Math.max(0,Math.min(1,v-y0));
+    const i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4,o4=(y*W+x)*4;
+    for(let k=0;k<3;k++){const a=sd[i00+k]+(sd[i10+k]-sd[i00+k])*fx,b=sd[i01+k]+(sd[i11+k]-sd[i01+k])*fx;D[o4+k]=a+(b-a)*fy}
+    D[o4+3]=255}}
+  ox.putImageData(od,0,0);return o;
+}
+
+/* ---------- filters ---------- */
+function filt(c,mode){
+  const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(c,0,0);
+  if(mode==='orig')return o;
+  const id=x.getImageData(0,0,w,h),d=id.data,N=w*h;
+  if(mode==='gray'||mode==='bw'){
+    const g=new Float32Array(N);for(let i=0;i<N;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+    if(mode==='gray'){const[lo,hi]=pct(g,.02,.98);for(let i=0;i<N;i++){const v=Math.max(0,Math.min(255,(g[i]-lo)/(hi-lo||1)*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}}
+    else{
+      // adaptive threshold with integral image
+      const I=new Float64Array((w+1)*(h+1));
+      for(let y=0;y<h;y++){let rs=0;for(let xx=0;xx<w;xx++){rs+=g[y*w+xx];I[(y+1)*(w+1)+xx+1]=I[y*(w+1)+xx+1]+rs}}
+      const r=Math.max(8,Math.round(Math.max(w,h)/28)),T=.13;
+      for(let y=0;y<h;y++){const y1=Math.max(0,y-r),y2=Math.min(h,y+r+1);for(let xx=0;xx<w;xx++){const x1=Math.max(0,xx-r),x2=Math.min(w,xx+r+1);
+        const s=I[y2*(w+1)+x2]-I[y1*(w+1)+x2]-I[y2*(w+1)+x1]+I[y1*(w+1)+x1],mean=s/((x2-x1)*(y2-y1)),v=g[y*w+xx];
+        let out;if(v<mean*(1-T))out=Math.max(0,v*.35);else out=255;const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=out}}
+    }
+  }else if(mode==='enh'){
+    // background normalization approx: per-channel stretch + saturation boost
+    for(let k=0;k<3;k++){const ch=new Float32Array(N);for(let i=0;i<N;i++)ch[i]=d[i*4+k];const[lo,hi]=pct(ch,.01,.92);for(let i=0;i<N;i++)d[i*4+k]=Math.max(0,Math.min(255,(d[i*4+k]-lo)/(hi-lo||1)*255))}
+    for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],l=(r+g+b)/3;d[i*4]=cl(l+(r-l)*1.25);d[i*4+1]=cl(l+(g-l)*1.25);d[i*4+2]=cl(l+(b-l)*1.25)}
+  }
+  x.putImageData(id,0,0);return o;
+}
+const cl=v=>v<0?0:v>255?255:v;
+function pct(a,p1,p2){const h=new Uint32Array(256);for(let i=0;i<a.length;i++)h[a[i]<0?0:a[i]>255?255:a[i]|0]++;let c=0,lo=0,hi=255;const n1=a.length*p1,n2=a.length*p2;let f1=0;for(let i=0;i<256;i++){c+=h[i];if(!f1&&c>=n1){lo=i;f1=1}if(c>=n2){hi=i;break}}return[lo,hi]}
+function rotate(c,d){if(!d)return c;const o=document.createElement('canvas'),q=d%2;o.width=q?c.height:c.width;o.height=q?c.width:c.height;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
+
+/* ---------- editor steps ---------- */
+$('chips').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="false">${t}</button>`).join('');
+function setStep(s){
+  cur.step=s;
+  $('cropbar').hidden=s!=='crop';$('filt').hidden=s==='crop';
+  $('rotL').parentElement.style.display=s==='crop'?'none':'';
+  $('hint').textContent=s==='crop'?'ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ':'เลือกโหมดภาพ แล้วกดบันทึกหน้านี้';
+  $('next').textContent=s==='crop'?'ถัดไป':'บันทึกหน้านี้';
+  $('back').textContent=s==='crop'?'ยกเลิก':'กลับไปครอป';
+  for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.m===cur.mode);
+  draw();
+}
+async function render2(){busy(true,'กำลังปรับภาพ…');await tick();cur.out=rotate(filt(cur.flat,cur.mode),cur.rot);busy(false);draw()}
+$('next').addEventListener('click',async()=>{
+  if(!cur)return;
+  if(cur.step==='crop'){busy(true,'กำลังตัดและจัดตรง…');await tick();cur.flat=warp(cur.img,cur.q);await render2();setStep('filter');return}
+  const src=cur.out.toDataURL('image/jpeg',.85);
+  pages.push({id:Date.now()+Math.random(),src,w:cur.out.width,h:cur.out.height});render();save();
+  toast(`เพิ่มหน้า ${pages.length} แล้ว`);cur=null;nextQ();
+});
+$('back').addEventListener('click',()=>{if(!cur)return;if(cur.step==='crop'){cur=null;queue=[];show('home')}else setStep('crop')});
+$('auto').addEventListener('click',()=>{const q=detect(cur.img);if(q){cur.q=q;drawOv()}else toast('หาขอบไม่เจอ ลองลากมุมเอง หรือวางกระดาษบนพื้นสีเข้ม')});
+$('full').addEventListener('click',()=>{cur.q=fullQ(cur.img);drawOv()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;cur.mode=b.dataset.m;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);render2()});
+$('rotL').addEventListener('click',()=>{cur.rot=(cur.rot+3)%4;render2()});
+$('rotR').addEventListener('click',()=>{cur.rot=(cur.rot+1)%4;render2()});
+
+/* ---------- PDF ---------- */
+$('pdf').addEventListener('click',async()=>{
+  if(!pages.length)return;
+  if(!window.jspdf){toast('ตัวสร้าง PDF ยังโหลดไม่เสร็จ ลองอีกครั้ง');return}
+  busy(true,'กำลังสร้าง PDF…');await tick();
+  try{
+    const{jsPDF}=window.jspdf;let doc=null;
+    for(const p of pages){
+      const land=p.w>p.h,pw=land?297:210,ph=land?210:297,m=0;
+      const s=Math.min((pw-2*m)/p.w,(ph-2*m)/p.h),iw=p.w*s,ih=p.h*s;
+      if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
+      doc.addImage(p.src,'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih,undefined,'FAST');
+    }
+    const blob=doc.output('blob');
+    let name=($('fname').value||'เอกสารสแกน').replace(/[\\/:*?"<>|]+/g,'').trim()||'scan';
+    if(!/\.pdf$/i.test(name))name+='.pdf';
+    busy(false);
+    await getDl();
+    if(dl){try{await dl.save({filename:name,data:blob});toast('บันทึก PDF แล้ว')}catch(e){toast('ยกเลิกการบันทึก')}}
+    else showImg(pages[0].src,'บันทึกไม่ได้ในหน้านี้');
+  }catch(e){busy(false);toast('สร้าง PDF ไม่สำเร็จ')}
+});
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const localDl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw e}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+async function getDl(){if(!window.claude)return dl=localDl;if(!dl)dl=await Promise.race([window.claude?.use?.('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);return dl}
+const baseName=()=>($('fname').value||'เอกสารสแกน').replace(/[\\/:*?"<>|]+/g,'').replace(/\.(pdf|jpe?g)$/i,'').trim()||'scan';
+$('jpg').addEventListener('click',async()=>{
+  if(!pages.length)return;
+  await getDl();
+  if(!dl){showImg(pages[0].src,'บันทึกไม่ได้ในหน้านี้');return}
+  const n=baseName();let ok=0;
+  for(let i=0;i<pages.length;i++){
+    try{const b=atob(pages[i].src.split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+      await dl.save({filename:pages.length>1?`${n}-${i+1}.jpg`:`${n}.jpg`,data:new Blob([u],{type:'image/jpeg'})});ok++}
+    catch(e){if(!ok){toast('ยกเลิกการบันทึก');return}}
+  }
+  toast(`บันทึก JPG แล้ว ${ok} ไฟล์`);
+});
+
+render();load();
+}
+</script>
+</body>
+</html>
