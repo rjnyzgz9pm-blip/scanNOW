@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>สแกนเอกสาร</title>
-<meta name="claude:search" content="A free, ad-free document scanner app for the phone. Tap the big shutter to photograph a page or pick photos from the gallery; each page is straightened and cleaned automatically and dropped into a grid of scanned pages. Tap a page to re-crop, rotate, change the black-and-white or colour look, reorder or delete it, then save everything as one PDF or as JPG images. Dark camera-style screen with round icon buttons and an orange shutter, like a pocket scan-to-PDF app.">
+<meta name="claude:search" content="A free, ad-free document scanner app for the phone. A live camera view outlines the page as you aim; shoot one page or many in a row, and each page is straightened and cleaned to a bright white background with sharp text. Scanned pages sit in a numbered grid where you can select several, hold and drag to reorder, share as PDF or JPG, save to photos or delete; tap a page to re-crop, rotate or change its look. Dark camera-style screen with round icon buttons and an orange shutter, like a pocket scan-to-PDF app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,46 +16,92 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1114;--panel:#181b20;--card:#20242b;--line:#2c313a;--ink:#f3f4f6;--mute:#9aa1ab;--acc:#ff5a1f;--acc2:#ff7a45;--red:#ff4d4f;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+:root{color-scheme:dark;--bg:#0f1114;--panel:#181b20;--card:#20242b;--line:#2c313a;--ink:#f3f4f6;--mute:#9aa1ab;--acc:#ff5a1f;--red:#ff4d4f;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font:16px/1.45 Anuphan,"Noto Sans Thai",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font:16px/1.45 Anuphan,"Noto Sans Thai",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:3px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
 
-/* round icon button */
-.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);transition:transform .12s,background .12s;position:relative}
+.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);transition:transform .12s,background .12s;position:relative;cursor:pointer}
 .rb:active{transform:scale(.92)}
 .rb:disabled{opacity:.35}
 .rb.sm{width:44px;height:44px}
 .rb.go{background:var(--acc);border-color:var(--acc);color:#fff}
 .rb.warn{background:var(--red);border-color:var(--red);color:#fff}
-.badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;border:2px solid var(--bg)}
+.rb.ghost{background:none;border-color:transparent}
+.badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 6px;border:2px solid var(--bg)}
 
-/* app shell */
+/* home */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:var(--sat) var(--sar) 0 var(--sal)}
-.top{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px}
+.top{flex:none;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px}
 .mark{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff}
 .mark svg.i{width:20px;height:20px}
-.top b{font-size:18px;font-weight:700;flex:1}
+.top b{font-size:18px;font-weight:700;flex:1;text-align:start}
+#app.sel .top b{text-align:center}
+.hint{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);font-size:13px;padding:0 16px 6px}
+.hint svg.i{width:16px;height:16px}
 #grid{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42vw,150px),1fr));gap:14px;align-content:start}
-.pg{position:relative;aspect-ratio:3/4;border-radius:14px;background:var(--card);overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);animation:pop .25s ease-out}
-.pg img{max-width:92%;max-height:92%;display:block;border-radius:3px;box-shadow:0 4px 14px #0007}
-.pg span{position:absolute;left:8px;bottom:8px;min-width:26px;height:26px;border-radius:13px;background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 7px}
+.pg{position:relative;aspect-ratio:3/4;border-radius:14px;background:var(--card);display:grid;place-items:center;border:2px solid transparent;touch-action:pan-y}
+.pg.new{animation:pop .25s ease-out}
+.pg img{max-width:90%;max-height:90%;display:block;border-radius:3px;box-shadow:0 4px 14px #0007;pointer-events:none}
+.pg .n{position:absolute;left:8px;bottom:8px;min-width:26px;height:26px;border-radius:13px;background:#000a;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 7px}
+.pg .ck{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#0006;display:none;place-items:center;color:#fff}
+.pg .ck svg.i{width:16px;height:16px;stroke-width:3;opacity:0}
+#app.sel .pg .ck{display:grid}
+.pg.on{border-color:var(--acc)}
+.pg.on .ck{background:var(--acc);border-color:var(--acc)}.pg.on .ck svg.i{opacity:1}
+.pg.on .n{background:var(--acc)}
+.pg.lift{opacity:.25}
+.pg .wait{position:absolute;inset:0;display:grid;place-items:center;background:#0008;border-radius:12px}
+.pg .wait i{width:30px;height:30px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--acc);animation:r .8s linear infinite}
+.ghostc{position:fixed;z-index:50;pointer-events:none;box-shadow:0 18px 40px #000a;border-color:var(--acc)!important;animation:none;scale:1.06}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .empty{grid-column:1/-1;align-self:center;display:grid;place-items:center;gap:14px;color:var(--mute);padding:40px 0;text-align:center}
 .empty svg{width:120px;height:120px}
 .dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 28px calc(14px + var(--sab));background:linear-gradient(transparent,var(--bg) 35%)}
 .dock>:first-child{justify-self:start}.dock>:last-child{justify-self:end}
-.shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .12s}
+.shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .12s;cursor:pointer}
 .shut::after{content:"";width:60px;height:60px;border-radius:50%;background:var(--acc);display:block}
 .shut:active{transform:scale(.92)}
-label.rb{cursor:pointer}
+.act{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 16px calc(12px + var(--sab));background:var(--panel);border-top:1px solid var(--line)}
+.act button{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--ink);padding:6px 0;border-radius:12px}
+.act button:active{background:var(--card)}
+.act button:disabled{opacity:.35}
+.act button.warn{color:var(--red)}
+#app:not(.sel) .act,#app.sel .dock,#app:not(.sel) .hint,#app:not(.sel) .so,#app.sel .no{display:none}
 
-/* bottom sheet */
+/* camera */
+#camv{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column}
+.cvw{flex:1;min-height:0;position:relative;overflow:hidden}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cov polygon{fill:rgba(255,90,31,.16);stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.flash.on{opacity:.8;transition:none}
+.ctop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + var(--sat)) calc(14px + var(--sar)) 10px calc(14px + var(--sal));background:linear-gradient(#0009,transparent)}
+.ctop .rb{background:#0006;border-color:#fff2}
+.ctop .rb.go{background:var(--acc)}
+.seg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:#000a;border-radius:999px;padding:4px;gap:2px}
+.seg button{width:56px;height:40px;border-radius:999px;display:grid;place-items:center;color:#fff;opacity:.6}
+.seg button[aria-pressed=true]{background:#fff;color:#111;opacity:1}
+.cbot{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 24px calc(18px + var(--sab));background:#000}
+.cbot>:first-child{justify-self:start}.cbot>:last-child{justify-self:end}
+.cbot .rb{background:#1c1f25}
+.cshut{width:80px;height:80px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .1s}
+.cshut::after{content:"";width:64px;height:64px;border-radius:50%;background:#fff;display:block;transition:background .15s}
+.cshut.ok::after{background:var(--acc)}
+.cshut:active{transform:scale(.9)}
+.cdone{display:flex;align-items:center;gap:10px}
+.cth{width:48px;height:62px;border-radius:8px;background:#1c1f25 center/cover;border:2px solid #fff;position:relative}
+.cth .badge{border-color:#000}
+.cmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;text-align:center;display:grid;gap:10px;justify-items:center;padding:20px}
+
+/* sheet */
 .scrim{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:520px;background:var(--panel);border-radius:22px 22px 0 0;padding:10px 18px calc(18px + var(--sab));display:grid;gap:14px;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
@@ -67,7 +113,7 @@ label.rb{cursor:pointer}
 .tile:active{transform:scale(.96)}
 .tile .i{width:34px;height:34px}
 .tile.go{background:var(--acc);border-color:var(--acc);color:#fff}
-.srow{display:flex;justify-content:center}
+.tile small{font-weight:400;opacity:.75;font-size:12px}
 
 /* editor */
 #ed{position:fixed;inset:0;z-index:10;background:#08090b;display:flex;flex-direction:column;padding:var(--sat) var(--sar) 0 var(--sal)}
@@ -86,16 +132,15 @@ label.rb{cursor:pointer}
 .eb{flex:none;padding:12px 14px calc(14px + var(--sab));display:grid;gap:14px}
 .flt{display:flex;justify-content:center;gap:12px}
 .fb{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}
-.fb canvas{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);background:#fff;object-fit:cover;display:block}
+.fb canvas{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);background:#fff;display:block}
 .fb[aria-pressed=true]{color:#fff}
 .fb[aria-pressed=true] canvas{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .tools{display:flex;justify-content:center;gap:18px}
 
-/* busy + toast */
 .busy{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;text-align:center}
 .spin{width:48px;height:48px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--acc);animation:r .8s linear infinite;margin:0 auto 10px}
 @keyframes r{to{transform:rotate(1turn)}}
-.toast{position:fixed;left:50%;top:calc(66px + var(--sat));transform:translateX(-50%);z-index:40;background:#fff;color:#111;padding:10px 16px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:500;box-shadow:0 8px 28px #0008;max-width:90vw;pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(66px + var(--sat));transform:translateX(-50%);z-index:60;background:#fff;color:#111;padding:10px 16px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:500;box-shadow:0 8px 28px #0008;max-width:90vw;pointer-events:none;white-space:nowrap}
 .toast svg.i{width:20px;height:20px;color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:landscape) and (max-height:560px){
@@ -104,36 +149,69 @@ label.rb{cursor:pointer}
   .stage{height:calc(100% - 64px - var(--sab));flex:1}
   .eb{width:300px;height:calc(100% - 52px);align-content:end}
   .top{height:48px}
-  .dock{grid-template-columns:1fr auto 1fr;padding-top:6px}
   .shut{width:64px;height:64px}.shut::after{width:48px;height:48px}
+  #camv{flex-direction:row}
+  .cbot{grid-template-columns:none;grid-template-rows:1fr auto 1fr;padding:calc(14px + var(--sat)) calc(16px + var(--sar)) 14px 16px;justify-items:center}
+  .cbot>:first-child{align-self:start;justify-self:center}.cbot>:last-child{align-self:end;justify-self:center}
+  .cdone{flex-direction:column}
 }
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
-    <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
-    <b>สแกน</b>
+    <div class="mark no"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
+    <button class="rb sm ghost so" id="selX" type="button" aria-label="ออกจากการเลือก"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <b id="ttl">สแกน</b>
+    <button class="rb sm ghost no" id="selBtn" type="button" aria-label="เลือกหน้า" disabled><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button>
+    <button class="rb sm ghost so" id="selAll" type="button" aria-label="เลือกทั้งหมด"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/><path d="m10.5 13.5 2 2 4-4.5"/></svg></button>
   </div>
+  <div class="hint"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>กดค้างแล้วลากเพื่อจัดลำดับ</div>
   <div id="grid" aria-label="หน้าที่สแกนแล้ว"></div>
   <div class="dock">
     <label class="rb" for="gal" aria-label="เลือกรูปจากอัลบั้ม"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></label>
-    <label class="shut" for="cam" aria-label="ถ่ายรูปเอกสาร"></label>
-    <button class="rb" id="exp" type="button" aria-label="บันทึกไฟล์" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><i class="badge" id="cnt" hidden></i></button>
+    <button class="shut" id="shut" type="button" aria-label="ถ่ายรูปเอกสาร"></button>
+    <button class="rb" id="exp" type="button" aria-label="แชร์ทุกหน้า" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><i class="badge" id="cnt" hidden></i></button>
+  </div>
+  <div class="act">
+    <button id="aShare" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>แชร์</button>
+    <button id="aPhotos" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>บันทึกรูป</button>
+    <button id="aDel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>ลบ</button>
   </div>
   <input id="cam" type="file" accept="image/*" capture="environment">
   <input id="gal" type="file" accept="image/*" multiple>
 </div>
 
+<div id="camv" hidden>
+  <div class="cvw" id="cvw">
+    <video id="vid" playsinline muted autoplay></video>
+    <svg id="cov"><polygon id="cpoly" points=""/></svg>
+    <div class="flash" id="flash"></div>
+    <div class="cmsg" id="cmsg" hidden><svg class="i" viewBox="0 0 24 24" style="width:44px;height:44px"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 3l18 18"/></svg><span>เปิดกล้องไม่ได้</span></div>
+    <div class="ctop">
+      <button class="rb sm" id="cX" type="button" aria-label="ปิดกล้อง"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="rb sm" id="cT" type="button" aria-label="ไฟฉาย" hidden><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+    </div>
+    <div class="seg" role="group" aria-label="โหมดถ่าย">
+      <button id="mOne" type="button" aria-label="ทีละหน้า" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/></svg></button>
+      <button id="mMany" type="button" aria-label="ถ่ายต่อเนื่องหลายหน้า" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 0 0 2 2h9"/></svg></button>
+    </div>
+  </div>
+  <div class="cbot">
+    <label class="rb" for="gal" aria-label="เลือกรูปจากอัลบั้ม"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></label>
+    <button class="cshut" id="cShut" type="button" aria-label="ถ่าย"></button>
+    <div class="cdone"><button class="cth" id="cTh" type="button" aria-label="ดูหน้าที่สแกน" hidden><i class="badge" id="cN">0</i></button><button class="rb go" id="cDone" type="button" aria-label="เสร็จ"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button></div>
+  </div>
+</div>
+
 <div class="scrim" id="sheet" hidden>
-  <div class="sheet" role="dialog" aria-label="บันทึกไฟล์">
+  <div class="sheet" role="dialog" aria-label="แชร์">
     <div class="grab"></div>
     <label class="fn"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><input id="fname" type="text" value="เอกสารสแกน" aria-label="ชื่อไฟล์"></label>
     <div class="tiles">
-      <button class="tile go" id="pdf" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>PDF</button>
-      <button class="tile" id="jpg" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>JPG</button>
+      <button class="tile go" id="pdf" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>PDF<small id="pdfN"></small></button>
+      <button class="tile" id="jpg" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>JPG<small id="jpgN"></small></button>
     </div>
-    <div class="srow"><button class="rb sm" id="clr" type="button" aria-label="ลบทุกหน้า"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
   </div>
 </div>
 
@@ -174,66 +252,140 @@ label.rb{cursor:pointer}
 <script>
 {
 const $=id=>document.getElementById(id);
-const MAXSRC=2200, MAXOUT=2000, TH=360;
-const I={check:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>'};
-const svg=(p,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${p}</svg>`;
-const MODES=[['bw','ขาวดำ'],['enh','สี'],['gray','เทา'],['orig','ต้นฉบับ']];
-let pages=[];   // {id, raw, q, mode, rot, src, th, w, h}
-let ed=null;    // editing state
-let dl=null;
-let defMode='enh';try{defMode=localStorage.getItem('scan-mode')||'enh'}catch(e){}
+const MAXSRC=3200, MAXOUT=2400, TH=360;
+const I={check:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',wait:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const svg=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const MODES=[['enh','สีสด'],['bw','ขาวดำ'],['gray','เทา'],['orig','ต้นฉบับ']];
+let pages=[];          // {id, raw, q, mode, rot, src, th, w, h, pending}
+let ed=null,dl=null,selMode=false;const sel=new Set();
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let defMode=LS('scan-mode')||'enh';if(!MODES.some(m=>m[0]===defMode))defMode='enh';
 
-function toast(t,ic=I.check){const e=$('toast');e.innerHTML=svg(ic)+'<span></span>';e.lastChild.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function toast(t,ic=I.check){const e=$('toast');e.innerHTML=svg(ic)+'<span></span>';e.lastChild.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2000)}
 function busy(on,t=''){$('busy').hidden=!on;$('btxt').textContent=t}
 const tick=()=>new Promise(r=>setTimeout(r,20));
 
 /* ---------- storage ---------- */
 let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('scan-doc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
-async function save(){try{const d=await db();if(!d)return;d.transaction('p','readwrite').objectStore('p').put(pages,'pages')}catch(e){}}
+async function save(){try{const d=await db();if(!d)return;d.transaction('p','readwrite').objectStore('p').put(pages.filter(p=>!p.pending&&p.raw).map(({pending,fresh,...p})=>p),'pages')}catch(e){}}
 async function load(){try{const d=await db();if(!d)return;const r=d.transaction('p').objectStore('p').get('pages');r.onsuccess=()=>{if(Array.isArray(r.result)){
-  pages=r.result.map(p=>p.raw?p:{...p,raw:p.src,q:null,mode:'orig',rot:0,th:p.src});render()}}}catch(e){}}
+  pages=r.result.map(p=>p.raw?p:{...p,raw:p.src,q:null,mode:'orig',rot:0,th:p.src}).concat(pages);render()}}}catch(e){}}
 
-/* ---------- home ---------- */
+/* ---------- grid ---------- */
+let dragId=null;
 function render(){
   const g=$('grid');
-  g.innerHTML=pages.length?pages.map((p,i)=>`<button class="pg" data-i="${i}" aria-label="แก้ไขหน้า ${i+1}"><img src="${p.th||p.src}" alt=""><span>${i+1}</span></button>`).join('')
+  g.innerHTML=pages.length?pages.map((p,i)=>`<button class="pg${p.fresh?' new':''}${sel.has(p.id)?' on':''}${p.id===dragId?' lift':''}" type="button" data-i="${i}" aria-label="หน้า ${i+1}"><img src="${p.th||p.src}" alt=""><span class="n">${i+1}</span><span class="ck">${svg(I.check)}</span>${p.pending?'<span class="wait"><i></i></span>':''}</button>`).join('')
     :`<div class="empty"><svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="18" width="60" height="80" rx="6" fill="#20242b" stroke="#2c313a" stroke-width="2"/><path d="M42 40h36M42 52h36M42 64h24" stroke="#4a515c" stroke-width="4"/><path d="M18 34V22a4 4 0 0 1 4-4h12M86 18h12a4 4 0 0 1 4 4v12M102 86v12a4 4 0 0 1-4 4H86M34 102H22a4 4 0 0 1-4-4V86" stroke="#ff5a1f" stroke-width="5"/></svg><div>กดปุ่มส้มเพื่อถ่ายเอกสาร</div></div>`;
-  $('exp').disabled=!pages.length;
+  for(const p of pages)p.fresh=false;
+  $('exp').disabled=$('selBtn').disabled=!pages.length;
   $('cnt').hidden=!pages.length;$('cnt').textContent=pages.length;
+  if(selMode&&!pages.length){selMode=false;$('app').classList.remove('sel')}
+  if(selMode){for(const id of [...sel])if(!pages.some(p=>p.id===id))sel.delete(id);$('ttl').textContent=sel.size?`${sel.size}`:'เลือกหน้า';
+    $('aShare').disabled=$('aPhotos').disabled=$('aDel').disabled=!sel.size;$('aDel').classList.remove('warn');delArm=false}
+  else $('ttl').textContent='สแกน';
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.pg');if(b)openEd(+b.dataset.i)});
+function setSel(on){selMode=on;sel.clear();$('app').classList.toggle('sel',on);render()}
+$('selBtn').addEventListener('click',()=>setSel(true));
+$('selX').addEventListener('click',()=>setSel(false));
+$('selAll').addEventListener('click',()=>{const all=sel.size===pages.length;sel.clear();if(!all)pages.forEach(p=>sel.add(p.id));render()});
+function tapPage(i){const p=pages[i];if(!p)return;
+  if(selMode){sel.has(p.id)?sel.delete(p.id):sel.add(p.id);render();return}
+  if(p.pending){toast('กำลังปรับภาพ…',I.wait);return}openEd(i)}
 
-/* ---------- capture: straight into the page list ---------- */
-async function onFiles(e){
-  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-  let ok=0;
-  for(let i=0;i<fs.length;i++){
-    busy(true,fs.length>1?`${i+1} / ${fs.length}`:'');await tick();
-    try{
-      const raw=await loadImg(fs[i]);const q=detect(raw);
-      const p={id:Date.now()+Math.random(),raw:raw.toDataURL('image/jpeg',.88),q:q||null,mode:defMode,rot:0};
-      const out=rotate(filt(warp(raw,q||fullQ(raw)),p.mode),0);finish(p,out);pages.push(p);ok++;
-    }catch(err){}
-  }
-  busy(false);render();save();
-  const g=$('grid');g.scrollTo({top:g.scrollHeight,behavior:'smooth'});
-  if(ok)toast(ok>1?`+${ok}`:`หน้า ${pages.length}`);else toast('เปิดรูปไม่ได้',I.x);
-}
-$('cam').addEventListener('change',onFiles);$('gal').addEventListener('change',onFiles);
-function finish(p,out){p.src=out.toDataURL('image/jpeg',.85);p.w=out.width;p.h=out.height;
-  const s=Math.min(1,TH/Math.max(out.width,out.height)),t=document.createElement('canvas');t.width=Math.round(out.width*s);t.height=Math.round(out.height*s);
+// tap / hold-and-drag to reorder
+const grid=$('grid');let pt=null;
+grid.addEventListener('contextmenu',e=>e.preventDefault());
+grid.addEventListener('pointerdown',e=>{const c=e.target.closest('.pg');if(!c||pt)return;
+  pt={id:e.pointerId,x:e.clientX,y:e.clientY,i:+c.dataset.i,drag:false};pt.t=setTimeout(()=>startDrag(c),380)});
+grid.addEventListener('pointermove',e=>{if(!pt||e.pointerId!==pt.id)return;
+  if(!pt.drag){if(Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>10){clearTimeout(pt.t);pt=null}return}
+  e.preventDefault();pt.cx=e.clientX;pt.cy=e.clientY;moveGhost();retarget()});
+grid.addEventListener('pointerup',e=>{if(!pt||e.pointerId!==pt.id)return;clearTimeout(pt.t);
+  if(pt.drag)endDrag();else{const i=pt.i;pt=null;tapPage(i)}});
+grid.addEventListener('pointercancel',e=>{if(!pt||e.pointerId!==pt.id)return;clearTimeout(pt.t);if(pt.drag)endDrag();else pt=null});
+grid.addEventListener('touchmove',e=>{if(pt&&pt.drag)e.preventDefault()},{passive:false});
+grid.addEventListener('click',e=>{if(e.detail!==0)return;const c=e.target.closest('.pg');if(c)tapPage(+c.dataset.i)});// keyboard
+function startDrag(c){if(!pt)return;pt.drag=true;try{grid.setPointerCapture(pt.id)}catch(e){}navigator.vibrate?.(12);
+  const r=c.getBoundingClientRect();pt.ox=pt.x-r.left;pt.oy=pt.y-r.top;pt.cx=pt.x;pt.cy=pt.y;
+  const g=c.cloneNode(true);g.classList.add('ghostc');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.append(g);pt.g=g;
+  dragId=pages[pt.i].id;c.classList.add('lift');moveGhost();pt.raf=requestAnimationFrame(autoScroll)}
+function moveGhost(){pt.g.style.left=pt.cx-pt.ox+'px';pt.g.style.top=pt.cy-pt.oy+'px'}
+function retarget(){const el=document.elementFromPoint(pt.cx,pt.cy)?.closest?.('.pg');if(!el||!grid.contains(el))return;const j=+el.dataset.i;
+  if(j===pt.i)return;const[p]=pages.splice(pt.i,1);pages.splice(j,0,p);pt.i=j;render()}
+function autoScroll(){if(!pt?.drag)return;const r=grid.getBoundingClientRect();let v=0;
+  if(pt.cy<r.top+70)v=-12;else if(pt.cy>r.bottom-70)v=12;if(v){grid.scrollTop+=v;retarget()}pt.raf=requestAnimationFrame(autoScroll)}
+function endDrag(){cancelAnimationFrame(pt.raf);pt.g.remove();dragId=null;pt=null;render();save()}
+
+/* ---------- adding pages ---------- */
+const jobs=[];let jobRun=false;
+function addPage(canvas,q){
+  const p={id:Date.now()+Math.random(),q:q||null,mode:defMode,rot:0,pending:true,fresh:true};
+  const s=Math.min(1,TH/Math.max(canvas.width,canvas.height)),t=mkC(Math.round(canvas.width*s),Math.round(canvas.height*s));
+  t.getContext('2d').drawImage(canvas,0,0,t.width,t.height);p.th=t.toDataURL('image/jpeg',.7);
+  pages.push(p);jobs.push({p,canvas});render();runJobs();return p}
+async function runJobs(){if(jobRun)return;jobRun=true;
+  while(jobs.length){const{p,canvas}=jobs.shift();
+    try{const out=await processAsync(canvas,p.q||fullQ(canvas),p.mode);await tick();
+      p.raw=canvas.toDataURL('image/jpeg',.9);finish(p,out)}catch(e){const k=pages.indexOf(p);if(k>=0)pages.splice(k,1)}
+    p.pending=false;render();save();await tick()}
+  jobRun=false}
+function finish(p,out){p.src=out.toDataURL('image/jpeg',.88);p.w=out.width;p.h=out.height;
+  const s=Math.min(1,TH/Math.max(out.width,out.height)),t=mkC(Math.round(out.width*s),Math.round(out.height*s));
   const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(out,0,0,t.width,t.height);p.th=t.toDataURL('image/jpeg',.8)}
 function loadImg(src){return new Promise((res,rej)=>{const isF=src instanceof Blob,u=isF?URL.createObjectURL(src):src,im=new Image();
-  im.onload=()=>{const s=Math.min(1,MAXSRC/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(isF)URL.revokeObjectURL(u);res(c)};
+  im.onload=()=>{const s=Math.min(1,MAXSRC/Math.max(im.naturalWidth,im.naturalHeight)),c=mkC(Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(isF)URL.revokeObjectURL(u);res(c)};
   im.onerror=()=>{if(isF)URL.revokeObjectURL(u);rej()};im.src=u})}
 function fullQ(c){const w=c.width,h=c.height;return[[0,0],[w,0],[w,h],[0,h]]}
+async function onFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let ok=0;
+  for(const f of fs){try{const c=await loadImg(f);addPage(c,detect(c));ok++;if(cam)camAdded()}catch(err){}await tick()}
+  if(!ok)toast('เปิดรูปไม่ได้',I.x);else if(!cam){const g=$('grid');setTimeout(()=>g.scrollTo({top:g.scrollHeight,behavior:'smooth'}),50)}}
+$('cam').addEventListener('change',onFiles);$('gal').addEventListener('change',onFiles);
+
+/* ---------- live camera ---------- */
+const camOK=!window.claude&&!!navigator.mediaDevices?.getUserMedia&&window.isSecureContext;
+let cam=null,batch=LS('scan-batch')==='1';
+function setBatch(b){batch=b;LS('scan-batch',b?'1':'0');$('mOne').setAttribute('aria-pressed',!b);$('mMany').setAttribute('aria-pressed',b)}
+setBatch(batch);
+$('mOne').addEventListener('click',()=>setBatch(false));$('mMany').addEventListener('click',()=>setBatch(true));
+$('shut').addEventListener('click',()=>{if(camOK)openCam();else $('cam').click()});
+async function openCam(){
+  const me={n:0,lq:null,miss:0,t:0};cam=me;$('camv').hidden=false;$('cmsg').hidden=true;$('cTh').hidden=true;$('cpoly').setAttribute('points','');$('cT').hidden=true;
+  try{me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+  catch(e){if(cam===me)$('cmsg').hidden=false;return}
+  if(cam!==me){me.stream.getTracks().forEach(t=>t.stop());return}
+  const v=$('vid');v.srcObject=me.stream;try{await v.play()}catch(e){}
+  me.track=me.stream.getVideoTracks()[0];let caps={};try{caps=me.track.getCapabilities?.()||{}}catch(e){}
+  $('cT').hidden=!caps.torch;me.torch=false;$('cT').classList.remove('go');
+  me.small=mkC(8,8);loop()}
+function closeCam(){if(!cam)return;clearTimeout(cam.t);cam.stream?.getTracks().forEach(t=>t.stop());$('vid').srcObject=null;cam=null;$('camv').hidden=true;render();
+  const g=$('grid');setTimeout(()=>g.scrollTo({top:g.scrollHeight,behavior:'smooth'}),50)}
+function loop(){if(!cam)return;const v=$('vid');
+  if(v.readyState>=2&&v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=240/Math.max(vw,vh),c=cam.small;
+    if(c.width!==Math.round(vw*s)){c.width=Math.round(vw*s);c.height=Math.round(vh*s)}
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);let q=null;try{q=detect(c,true)}catch(e){}
+    if(q){q=q.map(([x,y])=>[x/s,y/s]);cam.lq=cam.lq?cam.lq.map((p,i)=>[p[0]*.45+q[i][0]*.55,p[1]*.45+q[i][1]*.55]):q;cam.miss=0}
+    else if(++cam.miss>4)cam.lq=null;
+    drawCamQ(vw,vh)}
+  cam.t=setTimeout(loop,90)}
+function drawCamQ(vw,vh){const W=$('cvw').clientWidth,H=$('cvw').clientHeight,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2;
+  $('cpoly').setAttribute('points',cam.lq?cam.lq.map(([x,y])=>`${ox+x*s},${oy+y*s}`).join(' '):'');$('cShut').classList.toggle('ok',!!cam.lq)}
+$('cShut').addEventListener('click',()=>{if(!cam?.track)return;const v=$('vid');if(!v.videoWidth)return;
+  const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  const c=mkC(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);
+  let q=null;try{q=detect(c)}catch(e){}if(!q&&cam.lq)q=cam.lq.map(p=>p.slice());
+  addPage(c,q);camAdded();if(!batch)closeCam()});
+function camAdded(){if(!cam)return;cam.n++;$('cN').textContent=cam.n;const p=pages[pages.length-1];$('cTh').style.backgroundImage=`url("${p.th}")`;$('cTh').hidden=false}
+$('cDone').addEventListener('click',closeCam);$('cTh').addEventListener('click',closeCam);$('cX').addEventListener('click',closeCam);
+$('cT').addEventListener('click',async()=>{if(!cam?.track)return;cam.torch=!cam.torch;try{await cam.track.applyConstraints({advanced:[{torch:cam.torch}]})}catch(e){cam.torch=false}$('cT').classList.toggle('go',cam.torch)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam)closeCam()});
 
 /* ---------- auto edge detection ---------- */
 // Tries several ways to separate the page from the background, turns each
 // result into a 4-corner shape, and keeps the one that looks most like a page.
-function detect(c){
-  const S=420,s=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(16,Math.round(c.width*s)),h=Math.max(16,Math.round(c.height*s)),N=w*h;
+function detect(c,fast){
+  const S=fast?240:420,s=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(16,Math.round(c.width*s)),h=Math.max(16,Math.round(c.height*s)),N=w*h;
   const t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data;
   const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),Y=new Float32Array(N);
@@ -272,7 +424,7 @@ function detect(c){
   }
   if(!best||best.score<.72)return null;
   const k=1/s;let q=order(best.q.map(([a,b])=>[(a+.5)*k,(b+.5)*k]));
-  try{q=snap(c,q)||q}catch(e){}
+  if(!fast)try{q=snap(c,q)||q}catch(e){}
   return q.map(([a,b])=>[Math.max(0,Math.min(c.width,a)),Math.max(0,Math.min(c.height,b))]);
 }
 // Full-resolution pass: along each side, find the strongest light/dark step across the edge and refit the line.
@@ -373,11 +525,11 @@ async function openEd(i){
   ed.flat=warp(raw,ed.q);await apply(false);
   $('ed').hidden=false;busy(false);setCrop(false);thumbs();
 }
-async function apply(show=true){if(show){busy(true);await tick()}ed.f=filt(ed.flat,ed.mode);ed.out=rotate(ed.f,ed.rot);if(show)busy(false);draw()}
+async function apply(show=true){if(show){busy(true);await tick()}ed.f=await processAsync(ed.flat,null,ed.mode);ed.out=rotate(ed.f,ed.rot);if(show)busy(false);draw()}
 function thumbs(){
-  const s=Math.min(1,140/Math.max(ed.flat.width,ed.flat.height)),t=document.createElement('canvas');t.width=Math.max(8,Math.round(ed.flat.width*s));t.height=Math.max(8,Math.round(ed.flat.height*s));t.getContext('2d').drawImage(ed.flat,0,0,t.width,t.height);
+  const s=Math.min(1,160/Math.max(ed.flat.width,ed.flat.height)),t=mkC(Math.max(8,Math.round(ed.flat.width*s)),Math.max(8,Math.round(ed.flat.height*s)));t.getContext('2d').drawImage(ed.flat,0,0,t.width,t.height);
   $('flt').innerHTML=MODES.map(([k,n])=>`<button class="fb" type="button" data-m="${k}" aria-pressed="${k===ed.mode}"><canvas width="116" height="116"></canvas>${n}</button>`).join('');
-  for(const b of $('flt').children){const f=rotate(filt(t,b.dataset.m),ed.rot),c=b.firstChild,x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,116,116);
+  for(const b of $('flt').children){const f=rotate(filt(t,b.dataset.m),ed.rot),x=b.firstChild.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,116,116);
     const k=Math.max(116/f.width,116/f.height);x.drawImage(f,(116-f.width*k)/2,(116-f.height*k)/2,f.width*k,f.height*k)}
 }
 function setCrop(on){
@@ -424,66 +576,97 @@ $('eX').addEventListener('click',()=>{if(ed.crop){ed.q=ed.qb;setCrop(false)}else
 $('eOK').addEventListener('click',async()=>{
   if(ed.crop){busy(true);await tick();ed.flat=warp(ed.raw,ed.q);await apply(false);busy(false);setCrop(false);thumbs();return}
   busy(true);await tick();const p=pages[ed.i];p.q=ed.q;p.mode=ed.mode;p.rot=ed.rot;finish(p,ed.out);
-  try{localStorage.setItem('scan-mode',ed.mode);defMode=ed.mode}catch(e){}
-  save();busy(false);closeEd();toast('บันทึกแล้ว');
+  LS('scan-mode',ed.mode);defMode=ed.mode;save();busy(false);closeEd();toast('บันทึกแล้ว');
 });
 function closeEd(){ed=null;$('ed').hidden=true;$('ov').innerHTML='';render()}
 
-/* ---------- perspective warp ---------- */
+/* ---------- image processing (plain pixel arrays, runs in a worker when possible) ---------- */
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=new Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
 function homog(from,to){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=from[i],[u,v]=to[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}return solve(A,b)}
-const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function warp(c,q){
+function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+// Straighten the 4-corner area q of an RGBA image into a flat rectangle.
+function warpData(sd,sw,sh,q,maxOut){
   let W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
-  const s=Math.min(1,MAXOUT/Math.max(W,H));W=Math.max(10,Math.round(W*s));H=Math.max(10,Math.round(H*s));
-  const h=homog([[0,0],[W,0],[W,H],[0,H]],q);
-  const sw=c.width,sh=c.height,sd=c.getContext('2d').getImageData(0,0,sw,sh).data;
-  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d'),od=ox.createImageData(W,H),D=od.data;
+  const s=Math.min(1,maxOut/Math.max(W,H));W=Math.max(10,Math.round(W*s));H=Math.max(10,Math.round(H*s));
+  const h=homog([[0,0],[W,0],[W,H],[0,H]],q),D=new Uint8ClampedArray(W*H*4);
   for(let y=0;y<H;y++){for(let x=0;x<W;x++){
     const z=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/z,v=(h[3]*x+h[4]*y+h[5])/z;
     const x0=Math.max(0,Math.min(sw-2,u|0)),y0=Math.max(0,Math.min(sh-2,v|0)),fx=Math.max(0,Math.min(1,u-x0)),fy=Math.max(0,Math.min(1,v-y0));
-    const i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4,o4=(y*W+x)*4;
-    for(let k=0;k<3;k++){const a=sd[i00+k]+(sd[i10+k]-sd[i00+k])*fx,b=sd[i01+k]+(sd[i11+k]-sd[i01+k])*fx;D[o4+k]=a+(b-a)*fy}
-    D[o4+3]=255}}
-  ox.putImageData(od,0,0);return o;
+    const i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4,o=(y*W+x)*4;
+    for(let k=0;k<3;k++){const a=sd[i00+k]+(sd[i10+k]-sd[i00+k])*fx,b=sd[i01+k]+(sd[i11+k]-sd[i01+k])*fx;D[o+k]=a+(b-a)*fy}
+    D[o+3]=255}}
+  return{d:D,w:W,h:H};
+}
+// Looks: enh = clean white paper with vivid ink, gray, bw = crisp black on white, orig = untouched.
+function filtData(d,w,h,mode){
+  if(mode==='orig')return d;
+  const N=w*h,o=new Uint8ClampedArray(d.length);
+  // 1) estimate the paper colour everywhere (lighting) on a coarse grid
+  const f=Math.max(1,Math.round(Math.max(w,h)/160)),gw=Math.ceil(w/f),gh=Math.ceil(h/f),G=gw*gh;
+  const bg=[new Float32Array(G),new Float32Array(G),new Float32Array(G)],cnt=new Float32Array(G);
+  for(let y=0;y<h;y++){const gy=(y/f|0)*gw;for(let x=0;x<w;x++){const g=gy+(x/f|0),i=(y*w+x)*4;bg[0][g]+=d[i];bg[1][g]+=d[i+1];bg[2][g]+=d[i+2];cnt[g]++}}
+  for(let k=0;k<3;k++){let m=bg[k];for(let g=0;g<G;g++)m[g]/=cnt[g];
+    m=gmax(m,gw,gh,3);m=gbox(gbox(m,gw,gh,2),gw,gh,2);
+    const srt=Float32Array.from(m).sort(),paper=srt[(G*.95)|0],floor=Math.max(40,paper*.7);
+    for(let g=0;g<G;g++)if(m[g]<floor)m[g]=floor;bg[k]=m}
+  // 2) divide by paper colour -> flat white page, then tone curve
+  const L=new Float32Array(N),lo=.06,hi=.92;
+  for(let y=0;y<h;y++){const gyf=Math.min(gh-1.001,Math.max(0,(y+.5)/f-.5)),gy0=gyf|0,ty=gyf-gy0;
+    for(let x=0;x<w;x++){const gxf=Math.min(gw-1.001,Math.max(0,(x+.5)/f-.5)),gx0=gxf|0,tx=gxf-gx0,g00=gy0*gw+gx0,g01=g00+1,g10=g00+gw,g11=g10+1,i=(y*w+x)*4;
+      let r,gg,b;
+      for(let k=0;k<3;k++){const m=bg[k],B=(m[g00]*(1-tx)+m[g01]*tx)*(1-ty)+(m[g10]*(1-tx)+m[g11]*tx)*ty;
+        let t=d[i+k]/B;t=(t-lo)/(hi-lo);t=t<0?0:t>1?1:t;t=Math.pow(t,1.45);if(k===0)r=t;else if(k===1)gg=t;else b=t}
+      const l=(r+gg+b)/3,S=mode==='enh'?1.45:0;
+      o[i]=255*(l+(r-l)*S);o[i+1]=255*(l+(gg-l)*S);o[i+2]=255*(l+(b-l)*S);o[i+3]=255;L[y*w+x]=l*255}}
+  // 3) sharpen (unsharp mask on brightness)
+  const Lb=blur121(L,w,h),amt=mode==='bw'?.9:.75;
+  for(let p=0;p<N;p++){const dd=(L[p]-Lb[p])*amt,i=p*4;
+    if(mode==='bw'){let v=L[p]+dd;v=(v-75)/(215-75);v=v<0?0:v>1?1:v;v=255*Math.pow(v,1.25);o[i]=o[i+1]=o[i+2]=v}
+    else{o[i]+=dd;o[i+1]+=dd;o[i+2]+=dd}}
+  return o;
+}
+function gmax(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,x-r);k<=Math.min(w-1,x+r);k++)m=Math.max(m,a[y*w+k]);t[y*w+x]=m}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let k=Math.max(0,y-r);k<=Math.min(h-1,y+r);k++)m=Math.max(m,t[k*w+x]);o[y*w+x]=m}return o}
+function gbox(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;for(let k=Math.max(0,x-r);k<=Math.min(w-1,x+r);k++){s+=a[y*w+k];n++}t[y*w+x]=s/n}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;for(let k=Math.max(0,y-r);k<=Math.min(h-1,y+r);k++){s+=t[k*w+x];n++}o[y*w+x]=s/n}return o}
+function blur121(a,w,h){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;t[i]=((x?a[i-1]:a[i])+2*a[i]+(x<w-1?a[i+1]:a[i]))/4}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=((y?t[i-w]:t[i])+2*t[i]+(y<h-1?t[i+w]:t[i]))/4}return o}
+const PROC_SRC=[solve,homog,dist,warpData,filtData,gmax,gbox,blur121].map(f=>f.toString()).join('\n')+
+  `\nonmessage=e=>{const{id,d,w,h,q,mode,maxOut}=e.data;let r=q?warpData(d,w,h,q,maxOut):{d,w,h};const o=filtData(r.d,r.w,r.h,mode);postMessage({id,d:o,w:r.w,h:r.h},[o.buffer])}`;
+/* canvas helpers */
+const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const getD=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+function putD(d,w,h){const c=mkC(w,h);c.getContext('2d').putImageData(new ImageData(d,w,h),0,0);return c}
+function warp(c,q){const r=warpData(getD(c),c.width,c.height,q,MAXOUT);return putD(r.d,r.w,r.h)}
+function filt(c,mode){if(mode==='orig')return c;return putD(filtData(getD(c),c.width,c.height,mode),c.width,c.height)}
+function rotate(c,d){if(!d)return c;const q=d%2,o=mkC(q?c.height:c.width,q?c.width:c.height),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
+// warp + look in a background worker (falls back to this thread)
+let wk=null,wkId=0;const wkCb={};
+const procMain=(d,w,h,q,mode)=>{const r=q?warpData(d,w,h,q,MAXOUT):{d,w,h};return putD(filtData(r.d,r.w,r.h,mode),r.w,r.h)};
+try{wk=new Worker(URL.createObjectURL(new Blob([PROC_SRC],{type:'text/javascript'})));
+  wk.onmessage=e=>{const cb=wkCb[e.data.id];delete wkCb[e.data.id];cb&&cb.ok(e.data)};
+  wk.onerror=()=>{wk=null;for(const k in wkCb){const cb=wkCb[k];delete wkCb[k];cb.fail()}}}catch(e){wk=null}
+function processAsync(c,q,mode){
+  const d=getD(c),w=c.width,h=c.height;
+  if(wk)return new Promise(res=>{const id=++wkId;wkCb[id]={ok:r=>res(putD(r.d,r.w,r.h)),fail:()=>res(procMain(d,w,h,q,mode))};wk.postMessage({id,d,w,h,q,mode,maxOut:MAXOUT})});
+  return Promise.resolve(procMain(d,w,h,q,mode));
 }
 
-/* ---------- filters ---------- */
-function filt(c,mode){
-  const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(c,0,0);
-  if(mode==='orig')return o;
-  const id=x.getImageData(0,0,w,h),d=id.data,N=w*h;
-  if(mode==='gray'||mode==='bw'){
-    const g=new Float32Array(N);for(let i=0;i<N;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
-    if(mode==='gray'){const[lo,hi]=pct(g,.02,.98);for(let i=0;i<N;i++){const v=Math.max(0,Math.min(255,(g[i]-lo)/(hi-lo||1)*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}}
-    else{
-      // adaptive threshold with integral image
-      const I=new Float64Array((w+1)*(h+1));
-      for(let y=0;y<h;y++){let rs=0;for(let xx=0;xx<w;xx++){rs+=g[y*w+xx];I[(y+1)*(w+1)+xx+1]=I[y*(w+1)+xx+1]+rs}}
-      const r=Math.max(8,Math.round(Math.max(w,h)/28)),T=.13;
-      for(let y=0;y<h;y++){const y1=Math.max(0,y-r),y2=Math.min(h,y+r+1);for(let xx=0;xx<w;xx++){const x1=Math.max(0,xx-r),x2=Math.min(w,xx+r+1);
-        const s=I[y2*(w+1)+x2]-I[y1*(w+1)+x2]-I[y2*(w+1)+x1]+I[y1*(w+1)+x1],mean=s/((x2-x1)*(y2-y1)),v=g[y*w+xx];
-        let out;if(v<mean*(1-T))out=Math.max(0,v*.35);else out=255;const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=out}}
-    }
-  }else if(mode==='enh'){
-    // background normalization approx: per-channel stretch + saturation boost
-    for(let k=0;k<3;k++){const ch=new Float32Array(N);for(let i=0;i<N;i++)ch[i]=d[i*4+k];const[lo,hi]=pct(ch,.01,.92);for(let i=0;i<N;i++)d[i*4+k]=Math.max(0,Math.min(255,(d[i*4+k]-lo)/(hi-lo||1)*255))}
-    for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],l=(r+g+b)/3;d[i*4]=cl(l+(r-l)*1.25);d[i*4+1]=cl(l+(g-l)*1.25);d[i*4+2]=cl(l+(b-l)*1.25)}
-  }
-  x.putImageData(id,0,0);return o;
-}
-const cl=v=>v<0?0:v>255?255:v;
-function pct(a,p1,p2){const h=new Uint32Array(256);for(let i=0;i<a.length;i++)h[a[i]<0?0:a[i]>255?255:a[i]|0]++;let c=0,lo=0,hi=255;const n1=a.length*p1,n2=a.length*p2;let f1=0;for(let i=0;i<256;i++){c+=h[i];if(!f1&&c>=n1){lo=i;f1=1}if(c>=n2){hi=i;break}}return[lo,hi]}
-function rotate(c,d){if(!d)return c;const o=document.createElement('canvas'),q=d%2;o.width=q?c.height:c.width;o.height=q?c.width:c.height;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
 
-
-
-/* ---------- export ---------- */
-const sheet=on=>{$('sheet').hidden=!on;clrArm(false)};
-$('exp').addEventListener('click',()=>sheet(true));
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')sheet(false)});
-function clrArm(on){const b=$('clr');b.dataset.a=on?'1':'';b.classList.toggle('warn',on);clearTimeout(clrArm.t);if(on)clrArm.t=setTimeout(()=>clrArm(false),3000)}
-$('clr').addEventListener('click',()=>{if(!$('clr').dataset.a){clrArm(true);toast('แตะอีกครั้งเพื่อลบทุกหน้า',I.trash);return}pages=[];save();render();sheet(false);toast('ลบทุกหน้าแล้ว',I.trash)});
+/* ---------- share / save ---------- */
+let tgt=[],delArm=false;
+const ready=l=>{if(l.some(p=>p.pending)){toast('รอสักครู่…',I.wait);return false}return l.length>0};
+const targets=()=>selMode?pages.filter(p=>sel.has(p.id)):pages;
+function openSheet(){tgt=targets();if(!ready(tgt))return;$('pdfN').textContent=$('jpgN').textContent=`${tgt.length} หน้า`;$('sheet').hidden=false}
+$('exp').addEventListener('click',openSheet);$('aShare').addEventListener('click',openSheet);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+$('aDel').addEventListener('click',()=>{if(!sel.size)return;if(!delArm){delArm=true;$('aDel').classList.add('warn');toast(`แตะอีกครั้งเพื่อลบ ${sel.size} หน้า`,I.trash);setTimeout(()=>{delArm=false;$('aDel').classList.remove('warn')},3000);return}
+  const n=sel.size;pages=pages.filter(p=>!sel.has(p.id));sel.clear();save();setSel(false);toast(`ลบ ${n} หน้าแล้ว`,I.trash)});
+$('aPhotos').addEventListener('click',()=>{const l=targets();if(ready(l))saveImgs(l)});
+$('jpg').addEventListener('click',()=>saveImgs(tgt));
 const localDl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw e}}
   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
@@ -491,23 +674,23 @@ async function getDl(){if(!window.claude)return dl=localDl;if(!dl)dl=await Promi
 (async()=>{try{if(window.claude)dl=await window.claude.use?.('downloads')}catch(e){}})();
 const baseName=()=>($('fname').value||'เอกสารสแกน').replace(/[\\/:*?"<>|]+/g,'').replace(/\.(pdf|jpe?g)$/i,'').trim()||'scan';
 const toBlob=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Blob([a],{type:'image/jpeg'})};
+async function saveImgs(list){if(!list.length)return;const n=baseName();
+  const files=list.map((p,i)=>new File([toBlob(p.src)],list.length>1?`${n}-${i+1}.jpg`:`${n}.jpg`,{type:'image/jpeg'}));
+  if(!window.claude&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});$('sheet').hidden=true}catch(e){}return}
+  await getDl();if(!dl){toast('เปิดในแอป Claude เพื่อบันทึก',I.x);return}
+  let ok=0;for(const f of files){try{await dl.save({filename:f.name,data:f});ok++}catch(e){if(!ok)return}}
+  $('sheet').hidden=true;toast(`JPG ×${ok}`)}
 $('pdf').addEventListener('click',async()=>{
-  if(!pages.length)return;if(!window.jspdf){toast('ลองอีกครั้ง',I.x);return}
+  if(!tgt.length)return;if(!window.jspdf){toast('ลองอีกครั้ง',I.x);return}
   busy(true);await tick();
   try{const{jsPDF}=window.jspdf;let doc=null;
-    for(const p of pages){const land=p.w>p.h,pw=land?297:210,ph=land?210:297,s=Math.min(pw/p.w,ph/p.h),iw=p.w*s,ih=p.h*s;
+    for(const p of tgt){const land=p.w>p.h,pw=land?297:210,ph=land?210:297,s=Math.min(pw/p.w,ph/p.h),iw=p.w*s,ih=p.h*s;
       if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
       doc.addImage(p.src,'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih,undefined,'FAST')}
     const blob=doc.output('blob');busy(false);await getDl();
     if(!dl){toast('เปิดในแอป Claude เพื่อบันทึก',I.x);return}
-    try{await dl.save({filename:baseName()+'.pdf',data:blob});sheet(false);toast('PDF')}catch(e){}
+    try{await dl.save({filename:baseName()+'.pdf',data:blob});$('sheet').hidden=true;toast('PDF')}catch(e){}
   }catch(e){busy(false);toast('สร้าง PDF ไม่ได้',I.x)}
-});
-$('jpg').addEventListener('click',async()=>{
-  if(!pages.length)return;await getDl();if(!dl){toast('เปิดในแอป Claude เพื่อบันทึก',I.x);return}
-  const n=baseName();let ok=0;
-  for(let i=0;i<pages.length;i++){try{await dl.save({filename:pages.length>1?`${n}-${i+1}.jpg`:`${n}.jpg`,data:toBlob(pages[i].src)});ok++}catch(e){if(!ok)return}}
-  sheet(false);toast(`JPG ×${ok}`);
 });
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();load();
