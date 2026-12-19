@@ -382,7 +382,11 @@ function drawCamQ(vw,vh){const W=$('cvw').clientWidth,H=$('cvw').clientHeight,s=
 $('cShut').addEventListener('click',()=>{if(!cam?.track)return;const v=$('vid');if(!v.videoWidth)return;
   const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
   const c=mkC(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);
-  let q=null;try{q=detect(c)}catch(e){}if(!q&&cam.lq)q=cam.lq.map(p=>p.slice());
+  // use the outline the person saw, sharpened against the full photo; only search afresh when none was shown
+  let q=null;
+  if(cam.lq){q=order(cam.lq.map(([x,y])=>[Math.max(0,Math.min(c.width,x)),Math.max(0,Math.min(c.height,y))]));
+    try{q=snap(c,q,Math.max(c.width,c.height)/240*4)||q}catch(e){}}
+  else{try{q=detect(c)}catch(e){}}
   addPage(c,q);camAdded();if(!batch)closeCam()});
 function camAdded(){if(!cam)return;cam.n++;$('cN').textContent=cam.n;const p=pages[pages.length-1];$('cTh').style.backgroundImage=`url("${p.th}")`;$('cTh').hidden=false}
 $('cDone').addEventListener('click',closeCam);$('cTh').addEventListener('click',closeCam);$('cX').addEventListener('click',closeCam);
@@ -445,12 +449,12 @@ function detect(c,fast){
   return q.map(([a,b])=>[Math.max(0,Math.min(c.width,a)),Math.max(0,Math.min(c.height,b))]);
 }
 // Full-resolution pass: along each side, find the strongest light/dark step across the edge and refit the line.
-function snap(c,q){
+function snap(c,q,r0){
   const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,g=new Float32Array(W*H);
   for(let i=0;i<W*H;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
   const at=(x,y)=>{x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*W+x0;
     return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy};
-  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,r=Math.max(6,Math.max(W,H)/420*3.5),L=[];
+  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,r=r0||Math.max(6,Math.max(W,H)/420*3.5),L=[];
   for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;
     let nx=-uy,ny=ux;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if((cx-mx)*nx+(cy-my)*ny<0){nx=-nx;ny=-ny}// normal points inward
     const pts=[];
