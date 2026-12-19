@@ -80,7 +80,8 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .cvw{flex:1;min-height:0;position:relative;overflow:hidden}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #cov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cov polygon{fill:rgba(255,90,31,.16);stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
+#cov polygon{fill:rgba(41,211,230,.2);stroke:#29d3e6;stroke-width:3;stroke-linejoin:round}
+#cov rect{fill:none;stroke:#fff8;stroke-width:2;stroke-dasharray:10 8}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .flash.on{opacity:.8;transition:none}
 .ctop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + var(--sat)) calc(14px + var(--sar)) 10px calc(14px + var(--sal));background:linear-gradient(#0009,transparent)}
@@ -91,10 +92,10 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .seg button[aria-pressed=true]{background:#fff;color:#111;opacity:1}
 .cbot{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 24px calc(18px + var(--sab));background:#000}
 .cbot>:first-child{justify-self:start}.cbot>:last-child{justify-self:end}
-.cbot .rb{background:#1c1f25}
+.cbot .rb{background:#1c1f25}.cbot .rb.go{background:var(--acc)}
 .cshut{width:80px;height:80px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .1s}
 .cshut::after{content:"";width:64px;height:64px;border-radius:50%;background:#fff;display:block;transition:background .15s}
-.cshut.ok::after{background:var(--acc)}
+.cshut.ok::after{background:#29d3e6}
 .cshut:active{transform:scale(.9)}
 .cdone{display:flex;align-items:center;gap:10px}
 .cth{width:48px;height:62px;border-radius:8px;background:#1c1f25 center/cover;border:2px solid #fff;position:relative}
@@ -185,7 +186,7 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}
 <div id="camv" hidden>
   <div class="cvw" id="cvw">
     <video id="vid" playsinline muted autoplay></video>
-    <svg id="cov"><polygon id="cpoly" points=""/></svg>
+    <svg id="cov"><rect id="cguide" rx="10"/><polygon id="cpoly" points=""/></svg>
     <div class="flash" id="flash"></div>
     <div class="cmsg" id="cmsg" hidden><svg class="i" viewBox="0 0 24 24" style="width:44px;height:44px"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 3l18 18"/></svg><span>เปิดกล้องไม่ได้</span></div>
     <div class="ctop">
@@ -370,7 +371,8 @@ function loop(){if(!cam)return;const v=$('vid');
     drawCamQ(vw,vh)}
   cam.t=setTimeout(loop,90)}
 function drawCamQ(vw,vh){const W=$('cvw').clientWidth,H=$('cvw').clientHeight,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2;
-  $('cpoly').setAttribute('points',cam.lq?cam.lq.map(([x,y])=>`${ox+x*s},${oy+y*s}`).join(' '):'');$('cShut').classList.toggle('ok',!!cam.lq)}
+  $('cpoly').setAttribute('points',cam.lq?cam.lq.map(([x,y])=>`${ox+x*s},${oy+y*s}`).join(' '):'');$('cShut').classList.toggle('ok',!!cam.lq);
+  const g=$('cguide'),gw=Math.min(W*.8,(H-140)*.72),gh=gw/.72;g.setAttribute('x',(W-gw)/2);g.setAttribute('y',(H-gh)/2-20);g.setAttribute('width',gw);g.setAttribute('height',gh);g.style.display=cam.lq?'none':''}
 $('cShut').addEventListener('click',()=>{if(!cam?.track)return;const v=$('vid');if(!v.videoWidth)return;
   const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
   const c=mkC(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);
@@ -391,19 +393,21 @@ function detect(c,fast){
   const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N),Y=new Float32Array(N);
   for(let i=0;i<N;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2];Y[i]=R[i]*.299+G[i]*.587+B[i]*.114}
   const Yb=blur(blur(Y,w,h),w,h);
+  const GM=sobel(Yb,w,h),gs=Float32Array.from(GM).sort(),gth=Math.max(10,gs[(N*.85)|0]);
   const masks=[];
-  // 1) bright, low-colour pixels (white paper on darker or coloured surface)
+  // 1) bright, low-colour pixels (white paper on darker, coloured or slightly greyer surface)
   {const v=new Float32Array(N);for(let i=0;i<N;i++){const mx=Math.max(R[i],G[i],B[i]),mn=Math.min(R[i],G[i],B[i]);v[i]=Yb[i]-(mx-mn)*.6}
-   const th=otsu(v);masks.push(v.map(a=>a>th?1:0))}
+   const t1=otsu(v),t2=otsu(v,t1),t3=otsu(v,t2);for(const th of [t1,t2,t3])masks.push(v.map(a=>a>th?1:0))}
   // 2) far from the background colour seen along the photo's border
   {const bg=borderMedian(R,G,B,w,h),v=new Float32Array(N);
    const Rb=blur(R,w,h),Gb=blur(G,w,h),Bb=blur(B,w,h);
    for(let i=0;i<N;i++)v[i]=Math.hypot(Rb[i]-bg[0],Gb[i]-bg[1],Bb[i]-bg[2]);
-   const th=Math.max(18,otsu(v));masks.push(v.map(a=>a>th?1:0))}
+   const t1=Math.max(14,otsu(v));masks.push(v.map(a=>a>t1?1:0));const t2=otsu(v,t1);if(t2>t1+4)masks.push(v.map(a=>a>t2?1:0))}
   // 3) closed outline from edges (paper on a similar-coloured table)
-  {const g=sobel(Yb,w,h),srt=Float32Array.from(g).sort(),th=Math.max(14,srt[(N*.88)|0]);
-   let e=new Uint8Array(N);for(let i=0;i<N;i++)e[i]=g[i]>th?1:0;e=dilate(e,w,h,2);
-   const out=floodFromBorder(e,w,h);let m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=out[i]?0:1;masks.push(erode(m,w,h,2))}
+  {const g=GM,srt=gs;
+   for(const [pc,r] of [[.8,1],[.88,2],[.94,1]]){const th=Math.max(8,srt[(N*pc)|0]);
+    let e=new Uint8Array(N);for(let i=0;i<N;i++)e[i]=g[i]>th?1:0;e=dilate(e,w,h,r);
+    const out=floodFromBorder(e,w,h);let m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=out[i]?0:1;masks.push(erode(m,w,h,r))}}
   let best=null;
   for(const m0 of masks){
     let m=erode(dilate(m0,w,h,2),w,h,2);m=dilate(erode(m,w,h,2),w,h,2);
@@ -419,10 +423,17 @@ function detect(c,fast){
     const fit=Math.min(fa/qa,qa/fa);                 // how well the 4 corners hug the shape
     const ang=quadAngles(q);if(ang<45)continue;      // reject very skewed shapes
     const border=q.filter(([a,b])=>a<2||b<2||a>w-3||b>h-3).length;
-    const score=fit*(1-border*.12)*(0.6+0.4*Math.min(1,fa/(N*.3)))*(ang>70?1:.85);
+    const sup=support(q,GM,w,h,gth);
+    const score=fit*fit*(0.35+0.65*sup)*(1-border*.12)*(0.6+0.4*Math.min(1,fa/(N*.3)))*(ang>70?1:.85);
     if(!best||score>best.score)best={score,q};
   }
-  if(!best||best.score<.72)return null;
+  // 4) straight lines (Hough): page sides even when paper and table look alike
+  if(!best||best.score<.8)try{let hb=null;for(const c of houghQuads(Yb,w,h,gth)){if(segSupport(c.q,GM,w,h,gth)<.45)continue;const ang=quadAngles(c.q);if(ang<55)continue;const a=polyArea(c.q);if(!hb||a>hb.a)hb={q:c.q,a}}
+    for(const c of hb?[hb]:[]){const sup=support(c.q,GM,w,h,gth),ang=quadAngles(c.q);
+    const fa=polyArea(c.q),border=c.q.filter(([a,b])=>a<2||b<2||a>w-3||b>h-3).length;
+    const score=.97*(0.35+0.65*sup)*(1-border*.12)*(0.6+0.4*Math.min(1,fa/(N*.3)))*(ang>70?1:.85);
+    if(!best||score>best.score)best={score,q:c.q}}}catch(e){}
+  if(!best||best.score<(fast?.5:.55))return null;
   const k=1/s;let q=order(best.q.map(([a,b])=>[(a+.5)*k,(b+.5)*k]));
   if(!fast)try{q=snap(c,q)||q}catch(e){}
   return q.map(([a,b])=>[Math.max(0,Math.min(c.width,a)),Math.max(0,Math.min(c.height,b))]);
@@ -433,7 +444,7 @@ function snap(c,q){
   for(let i=0;i<W*H;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
   const at=(x,y)=>{x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*W+x0;
     return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy};
-  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,r=Math.max(6,Math.hypot(W,H)*.018),L=[];
+  const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4,r=Math.max(6,Math.max(W,H)/420*3.5),L=[];
   for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;
     let nx=-uy,ny=ux;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if((cx-mx)*nx+(cy-my)*ny<0){nx=-nx;ny=-ny}// normal points inward
     const pts=[];
@@ -449,11 +460,49 @@ function snap(c,q){
   return o}
 function fitLine(P){let sx=0,sy=0;for(const p of P){sx+=p[0];sy+=p[1]}const mx=sx/P.length,my=sy/P.length;let a=0,b=0,c=0;
   for(const p of P){const dx=p[0]-mx,dy=p[1]-my;a+=dx*dx;b+=dy*dy;c+=dx*dy}const th=.5*Math.atan2(2*c,a-b);return[[mx,my],null,[Math.cos(th),Math.sin(th)]]}
+function houghQuads(Y,w,h,gth){
+  const N=w*h,gx=new Float32Array(N),gy=new Float32Array(N),mag=new Float32Array(N);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=Y[i-w+1]+2*Y[i+1]+Y[i+w+1]-Y[i-w-1]-2*Y[i-1]-Y[i+w-1],b=Y[i+w-1]+2*Y[i+w]+Y[i+w+1]-Y[i-w-1]-2*Y[i-w]-Y[i-w+1];gx[i]=a;gy[i]=b;mag[i]=Math.hypot(a,b)/4}
+  const T=180,D=Math.ceil(Math.hypot(w,h)),R=2*D+1,acc=new Float32Array(T*R),cs=[],sn=[];for(let t=0;t<T;t++){cs.push(Math.cos(t*Math.PI/T));sn.push(Math.sin(t*Math.PI/T))}
+  const th=gth*.7;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(mag[i]<th)continue;
+    let t0=Math.round(Math.atan2(gy[i],gx[i])*T/Math.PI);t0=((t0%T)+T)%T;
+    for(let k=-3;k<=3;k++){const t=((t0+k)%T+T)%T,r=Math.round(x*cs[t]+y*sn[t])+D;acc[t*R+r]+=1}}
+  const pk=[];for(let t=0;t<T;t++)for(let r=0;r<R;r++){const v=acc[t*R+r];if(v<Math.min(w,h)*.22)continue;
+    let mx=true;for(let dt=-4;dt<=4&&mx;dt++)for(let dr=-5;dr<=5;dr++){if(!dt&&!dr)continue;const tt=t+dt;let rr=r+dr,t2=tt;if(t2<0){t2+=T;rr=2*D-rr}else if(t2>=T){t2-=T;rr=2*D-rr}if(rr<0||rr>=R)continue;if(acc[t2*R+rr]>v||(acc[t2*R+rr]===v&&(dt<0||(!dt&&dr<0)))){mx=false;break}}
+    if(mx)pk.push({t,r:r-D,v})}
+  pk.sort((a,b)=>b.v-a.v);const L=pk.slice(0,16);
+  const hz=L.filter(l=>Math.abs(l.t-90)<35),vt=L.filter(l=>l.t<35||l.t>145);
+  const X=(a,b)=>{const c1=cs[a.t],s1=sn[a.t],c2=cs[b.t],s2=sn[b.t],det=c1*s2-s1*c2;if(Math.abs(det)<1e-6)return null;return[(a.r*s2-s1*b.r)/det,(c1*b.r-a.r*c2)/det]};
+  const out=[];
+  for(let i=0;i<hz.length;i++)for(let j=i+1;j<hz.length;j++)for(let k=0;k<vt.length;k++)for(let l=k+1;l<vt.length;l++){
+    let[top,bot]=[hz[i],hz[j]],[lef,rig]=[vt[k],vt[l]];
+    const p=[X(top,lef),X(top,rig),X(bot,rig),X(bot,lef)];if(p.some(v=>!v))continue;
+    if(p.some(([a,b])=>a<-w*.05||b<-h*.05||a>w*1.05||b>h*1.05))continue;
+    const q=order(p.map(([a,b])=>[Math.max(0,Math.min(w-1,a)),Math.max(0,Math.min(h-1,b))]));
+    if(polyArea(q)<N*.1)continue;let cv=true;for(let m=0;m<4;m++)if(cross(q[m],q[(m+1)%4],q[(m+2)%4])<=0)cv=false;if(!cv)continue;
+    out.push({q})}
+  return out}
+// weakest third of any side: rejects shapes whose corners sit where no edge is
+function segSupport(q,g,w,h,th){let mn=1;
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;
+    for(let s=0;s<3;s++){let hit=0,n=0;for(let k=0;k<12;k++){const t=(s+(k+.5)/12)/3;if(t<.03||t>.97)continue;const px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;let m=0;
+      for(let o=-2;o<=2;o++){const x=Math.round(px+nx*o),y=Math.round(py+ny*o);if(x<1||y<1||x>=w-1||y>=h-1)continue;m=Math.max(m,g[y*w+x])}n++;if(m>th*.8)hit++}
+      mn=Math.min(mn,hit/n)}}
+  return mn}
+// share of each side that runs along a real edge in the photo
+function support(q,g,w,h,th,wantMin){let tot=0,mn=1;
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;let hit=0,n=0;
+    for(let k=1;k<30;k++){const t=k/30,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;let m=0;
+      for(let o=-2;o<=2;o++){const x=Math.round(px+nx*o),y=Math.round(py+ny*o);if(x<1||y<1||x>=w-1||y>=h-1)continue;m=Math.max(m,g[y*w+x])}
+      n++;if(m>th)hit++}
+    const f=hit/n;tot+=f;mn=Math.min(mn,f)}
+  return wantMin?mn:.5*tot/4+.5*mn}
 function blur(a,w,h){const o=new Float32Array(a.length),t=new Float32Array(a.length);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=x?a[i-1]:a[i],r=x<w-1?a[i+1]:a[i];t[i]=(l+2*a[i]+r)/4}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,u=y?t[i-w]:t[i],dn=y<h-1?t[i+w]:t[i];o[i]=(u+2*t[i]+dn)/4}return o}
-function otsu(v){let mn=Infinity,mx=-Infinity;for(const a of v){if(a<mn)mn=a;if(a>mx)mx=a}const H=new Float64Array(256),sc=255/(mx-mn||1);
-  for(const a of v)H[((a-mn)*sc)|0]++;let sum=0;for(let i=0;i<256;i++)sum+=i*H[i];let sB=0,wB=0,bv=0,th=128;const n=v.length;
+function otsu(v,lo=-Infinity){let mn=Infinity,mx=-Infinity;for(const a of v){if(a<=lo)continue;if(a<mn)mn=a;if(a>mx)mx=a}if(!(mx>mn))return mx;const H=new Float64Array(256),sc=255/(mx-mn);
+  let n=0;for(const a of v){if(a<=lo)continue;H[((a-mn)*sc)|0]++;n++}let sum=0;for(let i=0;i<256;i++)sum+=i*H[i];let sB=0,wB=0,bv=0,th=128;
   for(let i=0;i<256;i++){wB+=H[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*H[i];const q=wB*wF*(sB/wB-(sum-sB)/wF)**2;if(q>bv){bv=q;th=i}}return mn+th/sc}
 function borderMedian(R,G,B,w,h){const r=[],g=[],b=[];const add=i=>{r.push(R[i]);g.push(G[i]);b.push(B[i])};
   for(let x=0;x<w;x++){add(x);add(w+x);add((h-1)*w+x);add((h-2)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+1);add(y*w+w-1);add(y*w+w-2)}
@@ -692,7 +741,7 @@ $('pdf').addEventListener('click',async()=>{
     try{await dl.save({filename:baseName()+'.pdf',data:blob});$('sheet').hidden=true;toast('PDF')}catch(e){}
   }catch(e){busy(false);toast('สร้าง PDF ไม่ได้',I.x)}
 });
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!cam&&!ed){done=true;location.reload()}})}
 render();load();
 }
 </script>
