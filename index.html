@@ -2,249 +2,232 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>สแกนเอกสาร</title>
-<meta name="claude:search" content="A free, ad-free document scanner that runs in the phone browser. Take a photo of a page or pick one from the gallery, drag the four corners to straighten it, choose a clean black-and-white or colour filter, add more pages and save them all as one PDF. Works like a pocket scanner app such as a mobile scan-to-PDF tool, with a dark camera-style screen and orange buttons.">
+<meta name="claude:search" content="A free, ad-free document scanner app for the phone. Tap the big shutter to photograph a page or pick photos from the gallery; each page is straightened and cleaned automatically and dropped into a grid of scanned pages. Tap a page to re-crop, rotate, change the black-and-white or colour look, reorder or delete it, then save everything as one PDF or as JPG images. Dark camera-style screen with round icon buttons and an orange shutter, like a pocket scan-to-PDF app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="สแกนเอกสาร">
-<meta name="theme-color" content="#14171c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="สแกน">
+<meta name="theme-color" content="#0f1114">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f0ec,#111317);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5d626b,#9aa1ab);--line:light-dark(#dedad3,#2b2f37);--acc:#ff5a1f;--acc2:light-dark(#d9440e,#ff7a45);--bar:#14171c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#0f1114;--panel:#181b20;--card:#20242b;--line:#2c313a;--ink:#f3f4f6;--mute:#9aa1ab;--acc:#ff5a1f;--acc2:#ff7a45;--red:#ff4d4f;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,label.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
-button:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
-.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
-.pri:hover:not(:disabled){background:var(--acc2)}
-svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-header{background:var(--bar);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
-header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700;flex:1}
-header small{color:#b8bec8;font-size:13px;font-weight:400;display:block;margin-top:2px}
-.logo{width:40px;height:40px;border-radius:11px;background:var(--acc);display:grid;place-items:center}
-main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.view{display:none}.view.on{display:block}
-/* home */
-.hero{background:var(--bar);color:#fff;border-radius:22px;padding:22px 18px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.hero p{margin:0;color:#c9ced6;max-width:60ch}
-.hero h2{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.08}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.acts label.btn{min-height:64px;font-size:17px}
-.acts .sec{background:#262a32;color:#fff;border-color:#363b45}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font:16px/1.45 Anuphan,"Noto Sans Thai",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.head2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
-.head2 h3{margin:0;font-size:19px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.pg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.pg .th{aspect-ratio:3/4;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;border:0;border-radius:0;padding:0;min-height:0}
-.pg img{max-width:100%;max-height:100%;display:block;box-shadow:0 1px 4px #0003}
-.pg .ctl{display:flex;align-items:center;justify-content:space-between;padding:4px}
-.pg .ctl b{font-size:14px;padding-inline:6px}
-.pg .ctl button{min-height:40px;min-width:40px;padding:6px;border:0;background:none;border-radius:10px}
-.empty{border:2px dashed var(--line);border-radius:18px;padding:28px 16px;text-align:center;color:var(--mute)}
-.exp{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 0 14px;display:flex;gap:10px;flex-wrap:wrap}
-.exp input{font:inherit;font-size:16px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;flex:1 1 180px}
-.exp .pri,#jpg{flex:1 1 200px;min-height:52px;font-size:17px}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-/* editor */
-.ed{display:grid;gap:12px}
-.stage{position:relative;background:#0b0c0f;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;min-height:300px;height:min(68vh,720px)}
-.stage canvas{display:block;max-width:100%;max-height:100%}
-.stage svg.ov{position:absolute;inset:0;width:100%;height:100%}
-.ov polygon{fill:rgba(255,90,31,.14);stroke:var(--acc);stroke-width:2.5}
-.ov circle.h{fill:rgba(255,255,255,.18);stroke:#fff;stroke-width:3;cursor:grab}
-.ov circle.d{fill:var(--acc)}
-.lens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none;display:none;overflow:hidden;background:#000}
-.lens canvas{width:100%;height:100%}
-.bar{display:flex;gap:8px;flex-wrap:wrap}
-.bar button{flex:1 1 auto}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.chips button{flex:none;border-radius:999px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lbl{font-size:14px;color:var(--mute);margin:0}
-/* busy */
-.busy{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9;color:#fff}
-.busy.on{display:grid}
-.spin{width:44px;height:44px;border-radius:50%;border:4px solid #fff4;border-top-color:var(--acc);animation:r 0.8s linear infinite;margin:0 auto 12px}
-@keyframes r{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:14px;z-index:10;display:none;max-width:90vw;box-shadow:0 6px 24px #0006}
-.toast.on{display:block}
-dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;max-width:min(92vw,520px)}
-dialog::backdrop{background:#000a}
-dialog img{max-width:100%;display:block;margin:10px auto;border:1px solid var(--line)}
 
-/* iPhone fit */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{overscroll-behavior-y:none}
-button,label.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
-header{padding-top:calc(14px + env(safe-area-inset-top));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
-main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.exp{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-#edit.on{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bar);height:100vh;height:100dvh;
-  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
-#edit .ed{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
-#edit .stage{flex:1;min-height:0;height:auto;border-radius:14px}
-#edit .side{display:flex;flex-direction:column;gap:8px;flex:none}
-#edit .lbl{color:#b8bec8;text-align:center;font-size:14px}
-#edit .bar button{background:#262a32;color:#fff;border-color:#363b45;min-height:48px}
-#edit .bar button.pri{background:var(--acc);border-color:var(--acc)}
-#edit .chips{justify-content:safe center}
-#edit .chips button{background:#262a32;color:#fff;border-color:#363b45}
-#edit .chips button[aria-pressed=true]{background:#fff;color:#14171c;border-color:#fff}
-.nav{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1.4fr);gap:8px}
-.nav .ib{width:48px;padding:0}
-.nav .ib[hidden]+.ib[hidden]+button{grid-column:1/4}
+/* round icon button */
+.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);transition:transform .12s,background .12s;position:relative}
+.rb:active{transform:scale(.92)}
+.rb:disabled{opacity:.35}
+.rb.sm{width:44px;height:44px}
+.rb.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.rb.warn{background:var(--red);border-color:var(--red);color:#fff}
+.badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;border:2px solid var(--bg)}
+
+/* app shell */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:var(--sat) var(--sar) 0 var(--sal)}
+.top{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.mark svg.i{width:20px;height:20px}
+.top b{font-size:18px;font-weight:700;flex:1}
+#grid{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42vw,150px),1fr));gap:14px;align-content:start}
+.pg{position:relative;aspect-ratio:3/4;border-radius:14px;background:var(--card);overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);animation:pop .25s ease-out}
+.pg img{max-width:92%;max-height:92%;display:block;border-radius:3px;box-shadow:0 4px 14px #0007}
+.pg span{position:absolute;left:8px;bottom:8px;min-width:26px;height:26px;border-radius:13px;background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 7px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.empty{grid-column:1/-1;align-self:center;display:grid;place-items:center;gap:14px;color:var(--mute);padding:40px 0;text-align:center}
+.empty svg{width:120px;height:120px}
+.dock{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 28px calc(14px + var(--sab));background:linear-gradient(transparent,var(--bg) 35%)}
+.dock>:first-child{justify-self:start}.dock>:last-child{justify-self:end}
+.shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .12s}
+.shut::after{content:"";width:60px;height:60px;border-radius:50%;background:var(--acc);display:block}
+.shut:active{transform:scale(.92)}
+label.rb{cursor:pointer}
+
+/* bottom sheet */
+.scrim{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:var(--panel);border-radius:22px 22px 0 0;padding:10px 18px calc(18px + var(--sab));display:grid;gap:14px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.3}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.fn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;color:var(--mute)}
+.fn input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;height:50px;outline:0;-webkit-user-select:text;user-select:text}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:16px 10px;display:grid;justify-items:center;gap:6px;font-weight:600;transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile .i{width:34px;height:34px}
+.tile.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.srow{display:flex;justify-content:center}
+
+/* editor */
+#ed{position:fixed;inset:0;z-index:10;background:#08090b;display:flex;flex-direction:column;padding:var(--sat) var(--sar) 0 var(--sal)}
+.eh{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.mv{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:24px;padding:3px;border:1px solid var(--line)}
+.mv b{min-width:44px;text-align:center;font-size:15px}
+.mv .rb{border:0;background:none}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;touch-action:none;margin:0 12px;overflow:hidden}
+.stage canvas{display:block;max-width:100%;max-height:100%;box-shadow:0 6px 30px #000}
+.stage svg.ov{position:absolute;inset:0;width:100%;height:100%}
+.ov polygon{fill:rgba(255,90,31,.13);stroke:var(--acc);stroke-width:2.5}
+.ov circle.h{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:3}
+.ov circle.d{fill:var(--acc)}
+.lens{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px #0008;pointer-events:none;overflow:hidden;background:#000}
+.lens canvas{width:100%;height:100%}
+.eb{flex:none;padding:12px 14px calc(14px + var(--sab));display:grid;gap:14px}
+.flt{display:flex;justify-content:center;gap:12px}
+.fb{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.fb canvas{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);background:#fff;object-fit:cover;display:block}
+.fb[aria-pressed=true]{color:#fff}
+.fb[aria-pressed=true] canvas{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.tools{display:flex;justify-content:center;gap:18px}
+
+/* busy + toast */
+.busy{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;text-align:center}
+.spin{width:48px;height:48px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--acc);animation:r .8s linear infinite;margin:0 auto 10px}
+@keyframes r{to{transform:rotate(1turn)}}
+.toast{position:fixed;left:50%;top:calc(66px + var(--sat));transform:translateX(-50%);z-index:40;background:#fff;color:#111;padding:10px 16px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:500;box-shadow:0 8px 28px #0008;max-width:90vw;pointer-events:none}
+.toast svg.i{width:20px;height:20px;color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (orientation:landscape) and (max-height:560px){
-  #edit .ed{flex-direction:row}
-  #edit .side{width:min(300px,42vw);justify-content:flex-end;overflow-y:auto}
-  #edit .chips{flex-wrap:wrap;overflow:visible}
-  header{padding-top:8px;padding-bottom:8px}
+  #ed{flex-direction:row;flex-wrap:wrap}
+  .eh{width:100%;height:52px}
+  .stage{height:calc(100% - 64px - var(--sab));flex:1}
+  .eb{width:300px;height:calc(100% - 52px);align-content:end}
+  .top{height:48px}
+  .dock{grid-template-columns:1fr auto 1fr;padding-top:6px}
+  .shut{width:64px;height:64px}.shut::after{width:48px;height:48px}
 }
-@media(min-width:820px){#edit .ed{flex-direction:row}#edit .side{width:320px;justify-content:flex-end}#edit .chips{flex-wrap:wrap}.hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
-  <h1>สแกนเอกสาร<small>ฟรี ไม่มีโฆษณา ไฟล์อยู่ในเครื่องคุณเท่านั้น</small></h1>
-</header>
-
-<main>
-<!-- HOME -->
-<section id="home" class="view on">
-  <div class="hero">
-    <div>
-      <h2>ถ่ายเอกสาร แล้วได้ PDF คมชัดในไม่กี่วินาที</h2>
-      <p>ถ่ายรูปหรือเลือกจากอัลบั้ม แอปจะหาขอบกระดาษให้ ปรับมุมได้เอง เลือกโหมดขาวดำให้ตัวหนังสือชัด แล้วรวมหลายหน้าเป็นไฟล์ PDF เดียว</p>
-    </div>
-    <div class="acts">
-      <label class="btn pri" for="cam"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>ถ่ายรูป</label>
-      <label class="btn sec" for="gal"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>เลือกรูป</label>
-    </div>
+<div id="app">
+  <div class="top">
+    <div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
+    <b>สแกน</b>
+  </div>
+  <div id="grid" aria-label="หน้าที่สแกนแล้ว"></div>
+  <div class="dock">
+    <label class="rb" for="gal" aria-label="เลือกรูปจากอัลบั้ม"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></label>
+    <label class="shut" for="cam" aria-label="ถ่ายรูปเอกสาร"></label>
+    <button class="rb" id="exp" type="button" aria-label="บันทึกไฟล์" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><i class="badge" id="cnt" hidden></i></button>
   </div>
   <input id="cam" type="file" accept="image/*" capture="environment">
   <input id="gal" type="file" accept="image/*" multiple>
+</div>
 
-  <div class="head2"><h3 id="cnt">หน้าที่สแกนแล้ว</h3><button id="clr" type="button">ล้างทั้งหมด</button></div>
-  <div id="pages" class="grid"></div>
-  <div id="empty" class="empty">ยังไม่มีหน้าเอกสาร กด “ถ่ายรูป” เพื่อเริ่มสแกนหน้าแรก</div>
-
-  <div class="exp">
-    <input id="fname" type="text" value="เอกสารสแกน" aria-label="ชื่อไฟล์">
-    <button id="pdf" class="pri" type="button" disabled><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>บันทึกเป็น PDF</button>
-    <button id="jpg" type="button" disabled><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>บันทึกเป็น JPG</button>
-  </div>
-  <p class="note" id="dlnote">ทุกอย่างประมวลผลบนเครื่องของคุณ ไม่มีการอัปโหลดรูปไปที่ไหน</p>
-</section>
-
-<!-- EDITOR -->
-<section id="edit" class="view">
-  <div class="ed">
-    <div class="stage" id="stage">
-      <canvas id="cv"></canvas>
-      <svg class="ov" id="ov"></svg>
-      <div class="lens" id="lens"><canvas id="lcv" width="110" height="110"></canvas></div>
+<div class="scrim" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-label="บันทึกไฟล์">
+    <div class="grab"></div>
+    <label class="fn"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><input id="fname" type="text" value="เอกสารสแกน" aria-label="ชื่อไฟล์"></label>
+    <div class="tiles">
+      <button class="tile go" id="pdf" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>PDF</button>
+      <button class="tile" id="jpg" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>JPG</button>
     </div>
-    <div class="side">
-      <p class="lbl" id="hint">ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ</p>
-      <div class="bar" id="cropbar">
-        <button id="auto" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>หาขอบอัตโนมัติ</button>
-        <button id="full" type="button">ทั้งภาพ</button>
-      </div>
-      <div id="filt" hidden>
-        <div class="chips" id="chips"></div>
-      </div>
-      <div class="bar nav">
-        <button id="rotL" class="ib" type="button" aria-label="หมุนซ้าย"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 8"/></svg></button>
-        <button id="rotR" class="ib" type="button" aria-label="หมุนขวา"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 8"/></svg></button>
-        <button id="back" type="button">ยกเลิก</button>
-        <button id="next" class="pri" type="button">ถัดไป</button>
-      </div>
+    <div class="srow"><button class="rb sm" id="clr" type="button" aria-label="ลบทุกหน้า"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+  </div>
+</div>
+
+<div id="ed" hidden>
+  <div class="eh">
+    <button class="rb" id="eX" type="button" aria-label="ปิด"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="mv" id="mv">
+      <button class="rb sm" id="mvL" type="button" aria-label="ย้ายไปก่อนหน้า"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <b id="pno">1</b>
+      <button class="rb sm" id="mvR" type="button" aria-label="ย้ายไปถัดไป"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <button class="rb go" id="eOK" type="button" aria-label="เสร็จ"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <svg class="ov" id="ov"></svg>
+    <div class="lens" id="lens" hidden><canvas id="lcv" width="110" height="110"></canvas></div>
+  </div>
+  <div class="eb">
+    <div class="flt" id="flt"></div>
+    <div class="tools" id="tEdit">
+      <button class="rb" id="tCrop" type="button" aria-label="ครอปใหม่"><svg class="i" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>
+      <button class="rb" id="rotL" type="button" aria-label="หมุนซ้าย"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 9a8 8 0 1 1 2 8"/></svg></button>
+      <button class="rb" id="rotR" type="button" aria-label="หมุนขวา"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 9a8 8 0 1 0-2 8"/></svg></button>
+      <button class="rb" id="del" type="button" aria-label="ลบหน้านี้"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </div>
+    <div class="tools" id="tCropBar" hidden>
+      <button class="rb" id="auto" type="button" aria-label="หาขอบอัตโนมัติ"><svg class="i" viewBox="0 0 24 24"><path d="m4 20 10-10"/><path d="M15 3v3M15 12v3M18 9h3M9 9h3M17.5 6.5l1.5-1.5M17.5 11.5l1.5 1.5"/></svg></button>
+      <button class="rb" id="full" type="button" aria-label="ใช้ทั้งภาพ"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
   </div>
-</section>
-</main>
+</div>
 
-<dialog id="dlg"><b>บันทึกไม่ได้ในหน้านี้</b><p class="lbl">กดค้างที่รูปด้านล่างแล้วเลือก “บันทึกรูปภาพ” ได้ หรือเปิดลิงก์นี้ในแอป Claude / เบราว์เซอร์ที่ล็อกอินแล้ว เพื่อดาวน์โหลด PDF</p><div id="dimg"></div><button id="dclose" type="button">ปิด</button></dialog>
-<div class="busy" id="busy"><div><div class="spin"></div><div id="btxt">กำลังประมวลผล…</div></div></div>
-<div class="toast" id="toast"></div>
+<div class="busy" id="busy" hidden><div><div class="spin"></div><div id="btxt"></div></div></div>
+<div class="toast" id="toast" hidden></div>
 
 <script src="jspdf.umd.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const MAXSRC=2400, MAXOUT=2000;
-let pages=[];           // {id, src(dataURL of processed), w,h, raw(dataURL), q, mode, rot}
-let cur=null;           // editing state {img(canvas), q:[[x,y]x4], mode, rot, step, idx}
-let queue=[];
+const MAXSRC=2200, MAXOUT=2000, TH=360;
+const I={check:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>'};
+const svg=(p,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${p}</svg>`;
+const MODES=[['bw','ขาวดำ'],['enh','สี'],['gray','เทา'],['orig','ต้นฉบับ']];
+let pages=[];   // {id, raw, q, mode, rot, src, th, w, h}
+let ed=null;    // editing state
 let dl=null;
+let defMode='enh';try{defMode=localStorage.getItem('scan-mode')||'enh'}catch(e){}
 
-const ic={up:'<path d="m15 18-6-6 6-6"/>',dn:'<path d="m9 18 6-6-6-6"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
-const svg=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
-const MODES=[['bw','ขาวดำ ชัด'],['enh','สีสด'],['gray','เทา'],['orig','ต้นฉบับ']];
+function toast(t,ic=I.check){const e=$('toast');e.innerHTML=svg(ic)+'<span></span>';e.lastChild.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function busy(on,t=''){$('busy').hidden=!on;$('btxt').textContent=t}
+const tick=()=>new Promise(r=>setTimeout(r,20));
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
-function busy(on,t){$('busy').classList.toggle('on',on);if(t)$('btxt').textContent=t}
-const tick=()=>new Promise(r=>setTimeout(r,30));
-
-/* ---------- storage (IndexedDB, best effort) ---------- */
+/* ---------- storage ---------- */
 let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('scan-doc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
-async function save(){try{const d=await db();if(!d)return;const tx=d.transaction('p','readwrite');tx.objectStore('p').put(pages.map(p=>({id:p.id,src:p.src,w:p.w,h:p.h})),'pages')}catch(e){}}
-async function load(){try{const d=await db();if(!d)return;const r=d.transaction('p').objectStore('p').get('pages');r.onsuccess=()=>{if(Array.isArray(r.result)){pages=r.result;render()}}}catch(e){}}
+async function save(){try{const d=await db();if(!d)return;d.transaction('p','readwrite').objectStore('p').put(pages,'pages')}catch(e){}}
+async function load(){try{const d=await db();if(!d)return;const r=d.transaction('p').objectStore('p').get('pages');r.onsuccess=()=>{if(Array.isArray(r.result)){
+  pages=r.result.map(p=>p.raw?p:{...p,raw:p.src,q:null,mode:'orig',rot:0,th:p.src});render()}}}catch(e){}}
 
-/* ---------- home render ---------- */
+/* ---------- home ---------- */
 function render(){
-  $('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><button class="th" data-a="view" data-i="${i}" aria-label="ดูหน้า ${i+1}"><img src="${p.src}" alt=""></button><div class="ctl"><button data-a="up" data-i="${i}" aria-label="เลื่อนขึ้น" ${i?'':'disabled'}>${svg(ic.up)}</button><b>${i+1}</b><button data-a="dn" data-i="${i}" aria-label="เลื่อนลง" ${i<pages.length-1?'':'disabled'}>${svg(ic.dn)}</button><button data-a="del" data-i="${i}" aria-label="ลบหน้า">${svg(ic.del)}</button></div></div>`).join('');
-  $('empty').style.display=pages.length?'none':'';
-  $('clr').style.display=pages.length?'':'none';
-  $('cnt').textContent=pages.length?`หน้าที่สแกนแล้ว (${pages.length})`:'หน้าที่สแกนแล้ว';
-  $('pdf').disabled=$('jpg').disabled=!pages.length;
+  const g=$('grid');
+  g.innerHTML=pages.length?pages.map((p,i)=>`<button class="pg" data-i="${i}" aria-label="แก้ไขหน้า ${i+1}"><img src="${p.th||p.src}" alt=""><span>${i+1}</span></button>`).join('')
+    :`<div class="empty"><svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="18" width="60" height="80" rx="6" fill="#20242b" stroke="#2c313a" stroke-width="2"/><path d="M42 40h36M42 52h36M42 64h24" stroke="#4a515c" stroke-width="4"/><path d="M18 34V22a4 4 0 0 1 4-4h12M86 18h12a4 4 0 0 1 4 4v12M102 86v12a4 4 0 0 1-4 4H86M34 102H22a4 4 0 0 1-4-4V86" stroke="#ff5a1f" stroke-width="5"/></svg><div>กดปุ่มส้มเพื่อถ่ายเอกสาร</div></div>`;
+  $('exp').disabled=!pages.length;
+  $('cnt').hidden=!pages.length;$('cnt').textContent=pages.length;
 }
-$('pages').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
-  if(a==='up'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
-  else if(a==='dn'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
-  else if(a==='del'){if(b.dataset.c!=='1'){b.dataset.c='1';b.style.color='var(--acc)';toast('กดถังขยะอีกครั้งเพื่อลบ');setTimeout(()=>{b.dataset.c='';b.style.color=''},3000);return}pages.splice(i,1)}
-  else if(a==='view'){showImg(pages[i].src,'หน้า '+(i+1));return}
-  render();save();
-});
-let clrArm=0;
-$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=1;$('clr').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{clrArm=0;$('clr').textContent='ล้างทั้งหมด'},3000);return}clrArm=0;$('clr').textContent='ล้างทั้งหมด';pages=[];render();save()});
-function showImg(src,t){const d=$('dlg');d.querySelector('b').textContent=t;d.querySelector('p').style.display=t.startsWith('หน้า')?'none':'';$('dimg').innerHTML=`<img src="${src}" alt="">`;d.showModal()}
-$('dclose').addEventListener('click',()=>$('dlg').close());
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.pg');if(b)openEd(+b.dataset.i)});
 
-/* ---------- input ---------- */
-function onFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;queue.push(...fs);if(!cur)nextQ()}
+/* ---------- capture: straight into the page list ---------- */
+async function onFiles(e){
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  let ok=0;
+  for(let i=0;i<fs.length;i++){
+    busy(true,fs.length>1?`${i+1} / ${fs.length}`:'');await tick();
+    try{
+      const raw=await loadImg(fs[i]);const q=detect(raw);
+      const p={id:Date.now()+Math.random(),raw:raw.toDataURL('image/jpeg',.88),q:q||null,mode:defMode,rot:0};
+      const out=rotate(filt(warp(raw,q||fullQ(raw)),p.mode),0);finish(p,out);pages.push(p);ok++;
+    }catch(err){}
+  }
+  busy(false);render();save();
+  const g=$('grid');g.scrollTo({top:g.scrollHeight,behavior:'smooth'});
+  if(ok)toast(ok>1?`+${ok}`:`หน้า ${pages.length}`);else toast('เปิดรูปไม่ได้',I.x);
+}
 $('cam').addEventListener('change',onFiles);$('gal').addEventListener('change',onFiles);
-
-async function nextQ(){
-  const f=queue.shift();if(!f){cur=null;show('home');return}
-  busy(true,'กำลังเปิดรูป…');await tick();
-  try{
-    const img=await loadImg(f);
-    cur={img,rot:0,mode:'bw',step:'crop'};
-    const dq=detect(img);cur.q=dq||inset(img);cur.found=!!dq;
-    show('edit');setStep('crop');
-  }catch(err){toast('เปิดรูปนี้ไม่ได้');busy(false);nextQ();return}
-  busy(false);
-}
-function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,MAXSRC/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-function inset(c){const w=c.width,h=c.height,m=.06;return[[w*m,h*m],[w*(1-m),h*m],[w*(1-m),h*(1-m)],[w*m,h*(1-m)]]}
+function finish(p,out){p.src=out.toDataURL('image/jpeg',.85);p.w=out.width;p.h=out.height;
+  const s=Math.min(1,TH/Math.max(out.width,out.height)),t=document.createElement('canvas');t.width=Math.round(out.width*s);t.height=Math.round(out.height*s);
+  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(out,0,0,t.width,t.height);p.th=t.toDataURL('image/jpeg',.8)}
+function loadImg(src){return new Promise((res,rej)=>{const isF=src instanceof Blob,u=isF?URL.createObjectURL(src):src,im=new Image();
+  im.onload=()=>{const s=Math.min(1,MAXSRC/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(isF)URL.revokeObjectURL(u);res(c)};
+  im.onerror=()=>{if(isF)URL.revokeObjectURL(u);rej()};im.src=u})}
 function fullQ(c){const w=c.width,h=c.height;return[[0,0],[w,0],[w,h],[0,h]]}
-
-function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);scrollTo(0,0);if(v==='edit')requestAnimationFrame(draw)}
 
 /* ---------- auto edge detection ---------- */
 // Tries several ways to separate the page from the background, turns each
@@ -380,53 +363,71 @@ function order(q){const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1]
   const p=q.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));// clockwise from left
   let k=0,bs=Infinity;p.forEach((v,i)=>{if(v[0]+v[1]<bs){bs=v[0]+v[1];k=i}});return[0,1,2,3].map(i=>p[(k+i)%4])}
 
-/* ---------- editor drawing ---------- */
+
+
+/* ---------- editor ---------- */
+async function openEd(i){
+  busy(true);await tick();
+  const p=pages[i],raw=await loadImg(p.raw);
+  ed={i,raw,q:(p.q||fullQ(raw)).map(a=>a.slice()),mode:p.mode,rot:p.rot,crop:false,arm:false};
+  ed.flat=warp(raw,ed.q);await apply(false);
+  $('ed').hidden=false;busy(false);setCrop(false);thumbs();
+}
+async function apply(show=true){if(show){busy(true);await tick()}ed.f=filt(ed.flat,ed.mode);ed.out=rotate(ed.f,ed.rot);if(show)busy(false);draw()}
+function thumbs(){
+  const s=Math.min(1,140/Math.max(ed.flat.width,ed.flat.height)),t=document.createElement('canvas');t.width=Math.max(8,Math.round(ed.flat.width*s));t.height=Math.max(8,Math.round(ed.flat.height*s));t.getContext('2d').drawImage(ed.flat,0,0,t.width,t.height);
+  $('flt').innerHTML=MODES.map(([k,n])=>`<button class="fb" type="button" data-m="${k}" aria-pressed="${k===ed.mode}"><canvas width="116" height="116"></canvas>${n}</button>`).join('');
+  for(const b of $('flt').children){const f=rotate(filt(t,b.dataset.m),ed.rot),c=b.firstChild,x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,116,116);
+    const k=Math.max(116/f.width,116/f.height);x.drawImage(f,(116-f.width*k)/2,(116-f.height*k)/2,f.width*k,f.height*k)}
+}
+function setCrop(on){
+  ed.crop=on;$('tEdit').hidden=on;$('flt').hidden=on;$('tCropBar').hidden=!on;$('mv').hidden=on;
+  if(!on){$('pno').textContent=`${ed.i+1}/${pages.length}`;$('mvL').disabled=ed.i===0;$('mvR').disabled=ed.i===pages.length-1}
+  armDel(false);draw();
+}
 let view={s:1,ox:0,oy:0};
 function draw(){
-  if(!cur)return;
-  const cv=$('cv'),st=$('stage');
-  const src=cur.step==='crop'?cur.img:cur.out;
-  const W=st.clientWidth,H=st.clientHeight,s=Math.min(W/src.width,H/src.height,1)*1;
-  const dpr=Math.min(2,devicePixelRatio||1);
-  cv.width=Math.round(src.width*s*dpr);cv.height=Math.round(src.height*s*dpr);
-  cv.style.width=src.width*s+'px';cv.style.height=src.height*s+'px';
-  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
-  view={s,ox:(W-src.width*s)/2,oy:(H-src.height*s)/2};
-  drawOv();
+  if(!ed)return;const cv=$('cv'),st=$('stage'),src=ed.crop?ed.raw:ed.out;
+  const W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;const s=Math.min(W/src.width,H/src.height),dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(src.width*s*dpr);cv.height=Math.round(src.height*s*dpr);cv.style.width=src.width*s+'px';cv.style.height=src.height*s+'px';
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);view={s,ox:(W-src.width*s)/2,oy:(H-src.height*s)/2};drawOv();
 }
-function drawOv(){
-  const ov=$('ov');
-  if(cur.step!=='crop'){ov.innerHTML='';return}
-  const P=cur.q.map(([x,y])=>[view.ox+x*view.s,view.oy+y*view.s]);
-  ov.innerHTML=`<polygon points="${P.map(p=>p.join(',')).join(' ')}"/>`+P.map((p,i)=>`<circle class="h" data-k="${i}" cx="${p[0]}" cy="${p[1]}" r="22"/><circle class="d" cx="${p[0]}" cy="${p[1]}" r="5" pointer-events="none"/>`).join('');
-}
-const ro=new ResizeObserver(()=>{if($('edit').classList.contains('on'))draw()});ro.observe($('stage'));
-
+function drawOv(){const ov=$('ov');if(!ed.crop){ov.innerHTML='';return}
+  const P=ed.q.map(([x,y])=>[view.ox+x*view.s,view.oy+y*view.s]);
+  ov.innerHTML=`<polygon points="${P.map(p=>p.join(',')).join(' ')}"/>`+P.map(p=>`<circle class="h" cx="${p[0]}" cy="${p[1]}" r="22"/><circle class="d" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('')}
+const ro=new ResizeObserver(()=>{if(ed)draw()});ro.observe($('stage'));
 let drag=null;
-$('ov').addEventListener('pointerdown',e=>{
-  if(!cur||cur.step!=='crop')return;
-  const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  // nearest handle within 60px
-  let k=-1,bd=3600;cur.q.forEach(([qx,qy],i)=>{const dx=view.ox+qx*view.s-x,dy=view.oy+qy*view.s-y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;k=i}});
-  if(k<0)return;e.preventDefault();drag={k,id:e.pointerId,dx:view.ox+cur.q[k][0]*view.s-x,dy:view.oy+cur.q[k][1]*view.s-y};$('ov').setPointerCapture(e.pointerId);lens(e);
-});
-$('ov').addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left+drag.dx,y=e.clientY-r.top+drag.dy;
-  const c=cur.img;cur.q[drag.k]=[Math.max(0,Math.min(c.width,(x-view.ox)/view.s)),Math.max(0,Math.min(c.height,(y-view.oy)/view.s))];
-  drawOv();lens(e);
-});
-const end=e=>{if(drag&&e.pointerId===drag.id){drag=null;$('lens').style.display='none'}};
+$('ov').addEventListener('pointerdown',e=>{if(!ed?.crop)return;const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let k=-1,bd=3600;ed.q.forEach(([qx,qy],i)=>{const dx=view.ox+qx*view.s-x,dy=view.oy+qy*view.s-y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;k=i}});
+  if(k<0)return;e.preventDefault();drag={k,id:e.pointerId,dx:view.ox+ed.q[k][0]*view.s-x,dy:view.oy+ed.q[k][1]*view.s-y};$('ov').setPointerCapture(e.pointerId);lens()});
+$('ov').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left+drag.dx,y=e.clientY-r.top+drag.dy,c=ed.raw;
+  ed.q[drag.k]=[Math.max(0,Math.min(c.width,(x-view.ox)/view.s)),Math.max(0,Math.min(c.height,(y-view.oy)/view.s))];drawOv();lens()});
+const end=e=>{if(drag&&e.pointerId===drag.id){drag=null;$('lens').hidden=true}};
 $('ov').addEventListener('pointerup',end);$('ov').addEventListener('pointercancel',end);
-function lens(e){
-  const L=$('lens'),r=$('stage').getBoundingClientRect(),[qx,qy]=cur.q[drag.k];
-  const sx=view.ox+qx*view.s,sy=view.oy+qy*view.s;
-  L.style.display='block';L.style.left=Math.max(0,Math.min(r.width-110,sx-55))+'px';L.style.top=(sy>140?sy-150:sy+40)+'px';
-  const c=$('lcv').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,110,110);
-  const rs=55/(2.2*Math.max(view.s,.15));
-  c.drawImage(cur.img,qx-rs,qy-rs,rs*2,rs*2,0,0,110,110);
-  c.strokeStyle='#ff5a1f';c.lineWidth=2;c.beginPath();c.moveTo(55,40);c.lineTo(55,70);c.moveTo(40,55);c.lineTo(70,55);c.stroke();
-}
+function lens(){const L=$('lens'),r=$('stage').getBoundingClientRect(),[qx,qy]=ed.q[drag.k],sx=view.ox+qx*view.s,sy=view.oy+qy*view.s;
+  L.hidden=false;L.style.left=Math.max(0,Math.min(r.width-110,sx-55))+'px';L.style.top=(sy>140?sy-150:sy+40)+'px';
+  const c=$('lcv').getContext('2d'),rs=55/(2.2*Math.max(view.s,.15));c.fillStyle='#000';c.fillRect(0,0,110,110);c.drawImage(ed.raw,qx-rs,qy-rs,rs*2,rs*2,0,0,110,110);
+  c.strokeStyle='#ff5a1f';c.lineWidth=2;c.beginPath();c.moveTo(55,40);c.lineTo(55,70);c.moveTo(40,55);c.lineTo(70,55);c.stroke()}
+
+$('flt').addEventListener('click',e=>{const b=e.target.closest('.fb');if(!b||b.dataset.m===ed.mode)return;ed.mode=b.dataset.m;for(const x of $('flt').children)x.setAttribute('aria-pressed',x===b);apply()});
+$('rotL').addEventListener('click',()=>{ed.rot=(ed.rot+3)%4;ed.out=rotate(ed.f,ed.rot);draw();thumbs()});
+$('rotR').addEventListener('click',()=>{ed.rot=(ed.rot+1)%4;ed.out=rotate(ed.f,ed.rot);draw();thumbs()});
+$('tCrop').addEventListener('click',()=>{ed.qb=ed.q.map(a=>a.slice());setCrop(true)});
+$('auto').addEventListener('click',()=>{const q=detect(ed.raw);if(q){ed.q=q;drawOv();toast('เจอขอบแล้ว')}else toast('หาขอบไม่เจอ',I.x)});
+$('full').addEventListener('click',()=>{ed.q=fullQ(ed.raw);drawOv()});
+function armDel(on){ed.arm=on;$('del').classList.toggle('warn',on);clearTimeout(armDel.t);if(on)armDel.t=setTimeout(()=>ed&&armDel(false),3000)}
+$('del').addEventListener('click',()=>{if(!ed.arm){armDel(true);toast('แตะอีกครั้งเพื่อลบ',I.trash);return}
+  pages.splice(ed.i,1);save();closeEd();toast('ลบแล้ว',I.trash)});
+function move(d){const j=ed.i+d;if(j<0||j>=pages.length)return;[pages[ed.i],pages[j]]=[pages[j],pages[ed.i]];ed.i=j;save();render();setCrop(false)}
+$('mvL').addEventListener('click',()=>move(-1));$('mvR').addEventListener('click',()=>move(1));
+$('eX').addEventListener('click',()=>{if(ed.crop){ed.q=ed.qb;setCrop(false)}else closeEd()});
+$('eOK').addEventListener('click',async()=>{
+  if(ed.crop){busy(true);await tick();ed.flat=warp(ed.raw,ed.q);await apply(false);busy(false);setCrop(false);thumbs();return}
+  busy(true);await tick();const p=pages[ed.i];p.q=ed.q;p.mode=ed.mode;p.rot=ed.rot;finish(p,ed.out);
+  try{localStorage.setItem('scan-mode',ed.mode);defMode=ed.mode}catch(e){}
+  save();busy(false);closeEd();toast('บันทึกแล้ว');
+});
+function closeEd(){ed=null;$('ed').hidden=true;$('ov').innerHTML='';render()}
 
 /* ---------- perspective warp ---------- */
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=new Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
@@ -475,75 +476,40 @@ const cl=v=>v<0?0:v>255?255:v;
 function pct(a,p1,p2){const h=new Uint32Array(256);for(let i=0;i<a.length;i++)h[a[i]<0?0:a[i]>255?255:a[i]|0]++;let c=0,lo=0,hi=255;const n1=a.length*p1,n2=a.length*p2;let f1=0;for(let i=0;i<256;i++){c+=h[i];if(!f1&&c>=n1){lo=i;f1=1}if(c>=n2){hi=i;break}}return[lo,hi]}
 function rotate(c,d){if(!d)return c;const o=document.createElement('canvas'),q=d%2;o.width=q?c.height:c.width;o.height=q?c.width:c.height;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
 
-/* ---------- editor steps ---------- */
-$('chips').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="false">${t}</button>`).join('');
-function setStep(s){
-  cur.step=s;
-  $('cropbar').hidden=s!=='crop';$('filt').hidden=s==='crop';
-  $('rotL').hidden=$('rotR').hidden=s==='crop';
-  $('hint').textContent=s==='crop'?(cur.found?'เจอขอบกระดาษแล้ว ปรับมุมได้ถ้ายังไม่ตรง':'หาขอบไม่เจอ ลากจุดทั้ง 4 มุมให้ตรงขอบกระดาษ'):'เลือกโหมดภาพ แล้วกดบันทึก';
-  $('next').textContent=s==='crop'?'ถัดไป':'บันทึก';
-  $('back').textContent=s==='crop'?'ยกเลิก':'แก้มุม';
-  for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.m===cur.mode);
-  draw();
-}
-async function render2(){busy(true,'กำลังปรับภาพ…');await tick();cur.out=rotate(filt(cur.flat,cur.mode),cur.rot);busy(false);draw()}
-$('next').addEventListener('click',async()=>{
-  if(!cur)return;
-  if(cur.step==='crop'){busy(true,'กำลังตัดและจัดตรง…');await tick();cur.flat=warp(cur.img,cur.q);await render2();setStep('filter');return}
-  const src=cur.out.toDataURL('image/jpeg',.85);
-  pages.push({id:Date.now()+Math.random(),src,w:cur.out.width,h:cur.out.height});render();save();
-  toast(`เพิ่มหน้า ${pages.length} แล้ว`);cur=null;nextQ();
-});
-$('back').addEventListener('click',()=>{if(!cur)return;if(cur.step==='crop'){cur=null;queue=[];show('home')}else setStep('crop')});
-$('auto').addEventListener('click',()=>{const q=detect(cur.img);if(q){cur.q=q;cur.found=true;drawOv();toast('ปรับมุมตามขอบกระดาษแล้ว')}else toast('หาขอบไม่เจอ ลองลากมุมเอง หรือวางกระดาษบนพื้นสีเข้ม')});
-$('full').addEventListener('click',()=>{cur.q=fullQ(cur.img);drawOv()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;cur.mode=b.dataset.m;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);render2()});
-$('rotL').addEventListener('click',()=>{cur.rot=(cur.rot+3)%4;render2()});
-$('rotR').addEventListener('click',()=>{cur.rot=(cur.rot+1)%4;render2()});
 
-/* ---------- PDF ---------- */
-$('pdf').addEventListener('click',async()=>{
-  if(!pages.length)return;
-  if(!window.jspdf){toast('ตัวสร้าง PDF ยังโหลดไม่เสร็จ ลองอีกครั้ง');return}
-  busy(true,'กำลังสร้าง PDF…');await tick();
-  try{
-    const{jsPDF}=window.jspdf;let doc=null;
-    for(const p of pages){
-      const land=p.w>p.h,pw=land?297:210,ph=land?210:297,m=0;
-      const s=Math.min((pw-2*m)/p.w,(ph-2*m)/p.h),iw=p.w*s,ih=p.h*s;
-      if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
-      doc.addImage(p.src,'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih,undefined,'FAST');
-    }
-    const blob=doc.output('blob');
-    let name=($('fname').value||'เอกสารสแกน').replace(/[\\/:*?"<>|]+/g,'').trim()||'scan';
-    if(!/\.pdf$/i.test(name))name+='.pdf';
-    busy(false);
-    await getDl();
-    if(dl){try{await dl.save({filename:name,data:blob});toast('บันทึก PDF แล้ว')}catch(e){toast('ยกเลิกการบันทึก')}}
-    else showImg(pages[0].src,'บันทึกไม่ได้ในหน้านี้');
-  }catch(e){busy(false);toast('สร้าง PDF ไม่สำเร็จ')}
-});
-(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- export ---------- */
+const sheet=on=>{$('sheet').hidden=!on;clrArm(false)};
+$('exp').addEventListener('click',()=>sheet(true));
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')sheet(false)});
+function clrArm(on){const b=$('clr');b.dataset.a=on?'1':'';b.classList.toggle('warn',on);clearTimeout(clrArm.t);if(on)clrArm.t=setTimeout(()=>clrArm(false),3000)}
+$('clr').addEventListener('click',()=>{if(!$('clr').dataset.a){clrArm(true);toast('แตะอีกครั้งเพื่อลบทุกหน้า',I.trash);return}pages=[];save();render();sheet(false);toast('ลบทุกหน้าแล้ว',I.trash)});
 const localDl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw e}}
   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 async function getDl(){if(!window.claude)return dl=localDl;if(!dl)dl=await Promise.race([window.claude?.use?.('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);return dl}
+(async()=>{try{if(window.claude)dl=await window.claude.use?.('downloads')}catch(e){}})();
 const baseName=()=>($('fname').value||'เอกสารสแกน').replace(/[\\/:*?"<>|]+/g,'').replace(/\.(pdf|jpe?g)$/i,'').trim()||'scan';
-$('jpg').addEventListener('click',async()=>{
-  if(!pages.length)return;
-  await getDl();
-  if(!dl){showImg(pages[0].src,'บันทึกไม่ได้ในหน้านี้');return}
-  const n=baseName();let ok=0;
-  for(let i=0;i<pages.length;i++){
-    try{const b=atob(pages[i].src.split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
-      await dl.save({filename:pages.length>1?`${n}-${i+1}.jpg`:`${n}.jpg`,data:new Blob([u],{type:'image/jpeg'})});ok++}
-    catch(e){if(!ok){toast('ยกเลิกการบันทึก');return}}
-  }
-  toast(`บันทึก JPG แล้ว ${ok} ไฟล์`);
+const toBlob=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Blob([a],{type:'image/jpeg'})};
+$('pdf').addEventListener('click',async()=>{
+  if(!pages.length)return;if(!window.jspdf){toast('ลองอีกครั้ง',I.x);return}
+  busy(true);await tick();
+  try{const{jsPDF}=window.jspdf;let doc=null;
+    for(const p of pages){const land=p.w>p.h,pw=land?297:210,ph=land?210:297,s=Math.min(pw/p.w,ph/p.h),iw=p.w*s,ih=p.h*s;
+      if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
+      doc.addImage(p.src,'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih,undefined,'FAST')}
+    const blob=doc.output('blob');busy(false);await getDl();
+    if(!dl){toast('เปิดในแอป Claude เพื่อบันทึก',I.x);return}
+    try{await dl.save({filename:baseName()+'.pdf',data:blob});sheet(false);toast('PDF')}catch(e){}
+  }catch(e){busy(false);toast('สร้าง PDF ไม่ได้',I.x)}
 });
-
+$('jpg').addEventListener('click',async()=>{
+  if(!pages.length)return;await getDl();if(!dl){toast('เปิดในแอป Claude เพื่อบันทึก',I.x);return}
+  const n=baseName();let ok=0;
+  for(let i=0;i<pages.length;i++){try{await dl.save({filename:pages.length>1?`${n}-${i+1}.jpg`:`${n}.jpg`,data:toBlob(pages[i].src)});ok++}catch(e){if(!ok)return}}
+  sheet(false);toast(`JPG ×${ok}`);
+});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();load();
 }
 </script>
